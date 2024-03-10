@@ -45,6 +45,7 @@ export default {
         { upsert: true }
       );
 
+      // This part is not really part of time logs, but it's a good place to update the profile
       try {
         await Profile.UpdateProfile({
           profile: {

@@ -1,0 +1,108 @@
+import { Events, GuildMember, VoiceState } from "discord.js";
+import { archiveTempChannel } from "functions/archiveTempChannel";
+import { createTempChannel } from "functions/createTempChannel";
+import { findOrCreateProfile } from "functions/findOrCreateProfile";
+import { getVoiceStatus } from "functions/getVoiceStatus";
+import { IProfile } from "interfaces/IProfile";
+import GuildSchema from "models/GuildSchema";
+import VoiceChannelHistorySchema from "models/VoiceChannelHistorySchema";
+import VoiceChannelSchema from "models/VoiceChannelSchema";
+
+const fetchDatabaseRecords = async (state: VoiceState) => {
+  const guildRecord = await GuildSchema.findOne({
+    guildId: state.guild.id as string,
+  });
+  const voiceChannelRecord = await VoiceChannelSchema.findOne({
+    channelId: state.channelId as string,
+  });
+
+  const profileRecord = await findOrCreateProfile(
+    state.member! as any as IProfile,
+  );
+
+  return { guildRecord, voiceChannelRecord, profileRecord };
+};
+
+const voiceStateUpdateHandler = async (
+  oldState: VoiceState,
+  newState: VoiceState,
+) => {
+  const { action, memberCount, isEntry, isProtected } = await getVoiceStatus({
+    oldState,
+    newState,
+  });
+
+  if (action === "connect") {
+    if (isEntry) {
+      await createTempChannel({
+        guild: newState.guild,
+        parentId: newState.channel?.parentId as string,
+        member: newState.member as GuildMember,
+      }).then((channel) => {
+        newState.setChannel(channel);
+      });
+    }
+
+    const { guildRecord, voiceChannelRecord, profileRecord } =
+      await fetchDatabaseRecords(newState);
+    new VoiceChannelHistorySchema({
+      guild: guildRecord?._id,
+      channel: voiceChannelRecord?._id,
+      profile: profileRecord?._id,
+      type: "connect",
+    }).save();
+  }
+
+  if (action === "move") {
+    if (!isProtected && !memberCount) {
+      await archiveTempChannel({ channel: oldState.channel });
+    }
+
+    if (isEntry) {
+      await createTempChannel({
+        guild: newState.guild,
+        parentId: newState.channel?.parentId as string,
+        member: newState.member as GuildMember,
+      }).then((channel) => {
+        newState.setChannel(channel);
+      });
+    }
+
+    const { guildRecord, profileRecord } = await fetchDatabaseRecords(newState);
+    const oldVoiceChannelRecord = await VoiceChannelSchema.findOne({
+      channelId: oldState.channelId as string,
+    });
+    const newVoiceChannelRecord = await VoiceChannelSchema.findOne({
+      channelId: newState.channelId as string,
+    });
+
+    new VoiceChannelHistorySchema({
+      guild: guildRecord?._id,
+      profile: profileRecord?._id,
+      type: "move",
+      from: oldVoiceChannelRecord?._id,
+      to: newVoiceChannelRecord?._id,
+    }).save();
+  }
+
+  if (action === "disconnect" && !memberCount) {
+    !isProtected && (await archiveTempChannel({ channel: oldState.channel }));
+    const { guildRecord, profileRecord } = await fetchDatabaseRecords(oldState);
+    const voiceChannelRecord = await VoiceChannelSchema.findOne({
+      channelId: oldState.channelId as string,
+    });
+
+    new VoiceChannelHistorySchema({
+      guild: guildRecord?._id,
+      channel: voiceChannelRecord?._id,
+      profile: profileRecord?._id,
+      type: "disconnect",
+    }).save();
+  }
+};
+
+export default {
+  name: Events.VoiceStateUpdate,
+  on: true,
+  run: voiceStateUpdateHandler,
+};

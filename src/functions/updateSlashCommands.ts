@@ -1,0 +1,26 @@
+import createChannel from "commands/createChannel";
+import editGuildMember from "commands/editGuildMember";
+import editRole from "commands/editRole";
+import editTextChannel from "commands/editTextChannel";
+import editVoiceChannel from "commands/editVoiceChannel";
+import sync from "commands/sync";
+import { Client } from "discord.js";
+
+export const updateSlashCommands = async (client: Client) => {
+  const commands = [
+    editVoiceChannel,
+    editTextChannel,
+    createChannel,
+    editGuildMember,
+    editRole,
+    sync,
+  ];
+  try {
+    await client.application?.commands.set(
+      commands.map((command) => command.data),
+    );
+    return "Commands updated!";
+  } catch (error) {
+    console.error(error);
+  }
+};

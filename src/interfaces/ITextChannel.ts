@@ -1,0 +1,9 @@
+import { Document, ObjectId } from "mongoose";
+
+export interface ITextChannel extends Document {
+  guild: ObjectId;
+  channelId: string;
+  archivedAt?: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
+}

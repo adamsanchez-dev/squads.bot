@@ -1,0 +1,21 @@
+import { ChannelType, Guild, GuildMember, VoiceBasedChannel } from "discord.js";
+
+export const createTempChannel = async ({
+  guild,
+  parentId,
+  member,
+  platform,
+  region,
+}: {
+  guild: Guild;
+  parentId: string;
+  member: GuildMember;
+  platform?: string;
+  region?: string;
+}): Promise<VoiceBasedChannel> => {
+  return await guild.channels.create({
+    name: `${platform && region ? `${platform}-${region} | Sala de ${member?.displayName}` : `Sala de ${member?.displayName}`}`,
+    type: ChannelType.GuildVoice,
+    parent: parentId,
+  });
+};

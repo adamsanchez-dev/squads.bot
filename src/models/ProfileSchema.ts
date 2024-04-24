@@ -1,5 +1,4 @@
-import mongoose from "mongoose";
-
+import mongoose from 'mongoose'
 const ProfileSchema = new mongoose.Schema(
   {
     profileId: {
@@ -29,6 +28,29 @@ const ProfileSchema = new mongoose.Schema(
         type: String,
       },
     },
+    nameHistory: [
+      {
+        name: {
+          type: String,
+          required: true,
+        },
+        _id: false,
+        timestamp: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+    voiceChannelTime: {
+      time: {
+        type: Number,
+        default: 0
+      },
+      timestamp: {
+        type: Date,
+        default: Date.now
+      },
+    }
   },
   {
     timestamps: { createdAt: "createdAt", updatedAt: "updatedAt" },

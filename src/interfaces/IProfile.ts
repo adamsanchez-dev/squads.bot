@@ -1,4 +1,4 @@
-import { Document } from "mongoose";
+import { Document } from 'mongoose'
 
 export type ProfileSettings = {
   platform: string;
@@ -14,4 +14,12 @@ export interface IProfile extends Document {
   settings: ProfileSettings;
   createdAt?: Date;
   updatedAt?: Date;
+  nameHistory?: {
+    name: string;
+    timestamp: Date;
+  }[],
+  voiceChannelTime: {
+    time: number;
+    timestamp: Date;
+  };
 }

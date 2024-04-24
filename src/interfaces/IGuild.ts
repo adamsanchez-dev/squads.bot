@@ -7,6 +7,8 @@ export interface IGuild extends Document {
   entryChannel?: ObjectId;
   protectedTextChannels?: ObjectId[];
   protectedVoiceChannels?: ObjectId[];
+  platformRoles?: ObjectId[];
+  regionRoles?: ObjectId[];
   alertsChannel?: ObjectId;
   banNotificationsChannel?: ObjectId;
   timeoutNotificationsChannel?: ObjectId;

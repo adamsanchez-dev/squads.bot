@@ -18,6 +18,11 @@ const TextChannelSchema = new mongoose.Schema(
           required: true,
         },
         _id: false,
+        profile: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Profile",
+          required: true,
+        },
         timestamp: {
           type: Date,
           default: Date.now,

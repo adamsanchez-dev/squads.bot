@@ -5,6 +5,7 @@ import { findOrCreateProfile } from "functions/findOrCreateProfile";
 import { getVoiceStatus } from "functions/getVoiceStatus";
 import { IProfile } from "interfaces/IProfile";
 import GuildSchema from "models/GuildSchema";
+import ProfileSchema from 'models/ProfileSchema'
 import VoiceChannelHistorySchema from "models/VoiceChannelHistorySchema";
 import VoiceChannelSchema from "models/VoiceChannelSchema";
 
@@ -43,14 +44,19 @@ const voiceStateUpdateHandler = async (
       });
     }
 
-    const { guildRecord, voiceChannelRecord, profileRecord } =
-      await fetchDatabaseRecords(newState);
+    const { guildRecord, voiceChannelRecord, profileRecord } = await fetchDatabaseRecords(newState);
     new VoiceChannelHistorySchema({
       guild: guildRecord?._id,
       channel: voiceChannelRecord?._id,
       profile: profileRecord?._id,
       type: "connect",
     }).save();
+
+    await ProfileSchema.findOneAndUpdate({
+      profileId: newState?.member?.id,
+    }, {
+      $set: { "voiceChannelTime.timestamp": new Date() },
+    })
   }
 
   if (action === "move") {
@@ -98,6 +104,18 @@ const voiceStateUpdateHandler = async (
       profile: profileRecord?._id,
       type: "disconnect",
     }).save();
+
+
+    let timeSpent = 0;
+    if (profileRecord && profileRecord.voiceChannelTime && profileRecord.voiceChannelTime.timestamp) {
+      timeSpent = Date.now() - profileRecord.voiceChannelTime.timestamp.getTime();
+    }
+    await ProfileSchema.findOneAndUpdate({
+      profileId: oldState?.member?.id,
+    }, {
+      $inc: { "voiceChannelTime.time": timeSpent },
+      $set: { "voiceChannelTime.timestamp": null },
+    });
   }
 };
 

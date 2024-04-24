@@ -6,4 +6,9 @@ export interface ITextChannel extends Document {
   archivedAt?: Date;
   createdAt?: Date;
   updatedAt?: Date;
+  nameHistory?: {
+    name: string;
+    profile: ObjectId;
+    timestamp: Date;
+  }[],
 }

@@ -25,6 +25,10 @@ export async function findOrCreateProfile(profile: IProfile | GuildMember) {
         displayName: profile.displayName,
         username,
         bot: isBot,
+        voiceChannelTime: {
+          time: 0,
+          timestamp: Date.now(),
+        }
       },
     },
     {

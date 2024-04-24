@@ -1,0 +1,67 @@
+import mongoose from "mongoose";
+
+const GuildSchema = new mongoose.Schema(
+  {
+    guildId: {
+      type: String,
+      required: true,
+    },
+    protectedUsers: [
+      {
+        type: String,
+      },
+    ],
+    protectedRoles: [
+      {
+        type: String,
+      },
+    ],
+    entryChannel: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "VoiceChannel",
+    },
+    protectedTextChannels: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "TextChannel",
+      },
+    ],
+    protectedVoiceChannels: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "VoiceChannel",
+      },
+    ],
+    platformRoles: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Role",
+      },
+    ],
+    regionRoles: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Role",
+      },
+    ],
+    alertsChannel: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "TextChannel",
+    },
+    banNotificationsChannel: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "TextChannel",
+    },
+    timeoutNotificationsChannel: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "TextChannel",
+    },
+    memberCount: { type: Number, default: 0 },
+    banCount: { type: Number, default: 0 },
+  },
+  {
+    timestamps: { createdAt: "createdAt", updatedAt: "updatedAt" },
+  },
+);
+
+export default mongoose.model("Guild", GuildSchema);

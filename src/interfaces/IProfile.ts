@@ -1,14 +1,17 @@
-import { User } from "discord.js";
+import { Document } from "mongoose";
 
-export interface IProfileSettings {
-  platform?: 'uplay' | 'psn' | 'xbl';
-  region?: 'eu' | 'latam' | 'na';
-  gameId?: string;
-}
+export type ProfileSettings = {
+  platform: string;
+  region: string;
+};
 
-export interface IProfile {
-  user: User;
-  settings?: IProfileSettings;
-  lastUpdateAt: Date;
-  lastSuccessfulUpdateAt?: Date;
+export interface IProfile extends Document {
+  profileId: string;
+  displayName: string;
+  username: string;
+  avatar: string;
+  bot: boolean;
+  settings: ProfileSettings;
+  createdAt?: Date;
+  updatedAt?: Date;
 }

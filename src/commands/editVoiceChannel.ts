@@ -8,12 +8,12 @@ import {
 
 import GuildSchema from "models/GuildSchema";
 import VoiceChannelSchema from "models/VoiceChannelSchema";
-import { Types } from "mongoose";
+import { Schema, Types } from "mongoose";
 
 async function updateData(
   entry: boolean,
-  guilId: Types.ObjectId,
-  voiceChanRecId: Types.ObjectId,
+  guilId: Schema.Types.ObjectId,
+  voiceChanRecId: Schema.Types.ObjectId,
 ) {
   await GuildSchema.findOneAndUpdate(
     { _id: guilId },

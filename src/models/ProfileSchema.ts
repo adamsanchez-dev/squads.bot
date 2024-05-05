@@ -1,5 +1,7 @@
+import { IProfile } from 'interfaces/IProfile';
 import mongoose from 'mongoose'
-const ProfileSchema = new mongoose.Schema(
+
+const ProfileSchema = new mongoose.Schema<IProfile>(
   {
     profileId: {
       type: String,
@@ -22,10 +24,12 @@ const ProfileSchema = new mongoose.Schema(
     },
     settings: {
       platform: {
-        type: String,
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Role"
       },
       region: {
-        type: String,
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Role"
       },
     },
     nameHistory: [
@@ -57,4 +61,4 @@ const ProfileSchema = new mongoose.Schema(
   },
 );
 
-export default mongoose.model("Profile", ProfileSchema);
+export default mongoose.model<IProfile>("Profile", ProfileSchema);

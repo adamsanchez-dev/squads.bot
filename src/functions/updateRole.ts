@@ -4,15 +4,21 @@ import RoleSchema from "models/RoleSchema";
 
 export const updateRole = async ({
   role,
+  abbreviation,
   type,
 }: {
   role: Role;
+  abbreviation: string;
   type: string;
 }) => {
   const updates: Record<string, any> = {};
 
   if (type) {
     updates["type"] = type;
+  }
+
+  if (abbreviation) {
+    updates["abbreviation"] = abbreviation;
   }
 
   if (role.name) {

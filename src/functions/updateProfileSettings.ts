@@ -1,4 +1,4 @@
-import { ProfileSettings } from "interfaces/IProfile";
+import { IProfileSettings } from "interfaces/IProfile";
 import ProfileSchema from "models/ProfileSchema";
 
 export const updateProfileSettings = async ({
@@ -6,7 +6,7 @@ export const updateProfileSettings = async ({
   settings,
 }: {
   profileId: string;
-  settings?: ProfileSettings;
+  settings?: IProfileSettings;
 }) => {
   const profile = await ProfileSchema.findOne({ profileId: profileId });
 

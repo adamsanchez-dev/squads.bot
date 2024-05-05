@@ -1,25 +1,27 @@
-import { Document } from 'mongoose'
+import { Schema } from 'mongoose'
 
-export type ProfileSettings = {
-  platform: string;
-  region: string;
-};
+export interface IProfileSettings {
+  platform?: Schema.Types.ObjectId;
+  region?: Schema.Types.ObjectId;
+}
+
+interface INameHistory {
+  name: string;
+  timestamp: Date;
+}
+
+interface IVoiceChannelTime {
+  time: number;
+  timestamp: Date;
+}
 
 export interface IProfile extends Document {
   profileId: string;
   displayName: string;
   username: string;
-  avatar: string;
+  avatar?: string;
   bot: boolean;
-  settings: ProfileSettings;
-  createdAt?: Date;
-  updatedAt?: Date;
-  nameHistory?: {
-    name: string;
-    timestamp: Date;
-  }[],
-  voiceChannelTime: {
-    time: number;
-    timestamp: Date;
-  };
+  settings: IProfileSettings;
+  nameHistory: INameHistory[];
+  voiceChannelTime: IVoiceChannelTime;
 }

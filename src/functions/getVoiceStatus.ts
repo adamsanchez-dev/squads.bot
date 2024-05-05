@@ -1,7 +1,7 @@
 import { VoiceState } from "discord.js";
 import GuildSchema from "models/GuildSchema";
 import VoiceChannelSchema from "models/VoiceChannelSchema";
-import { Types } from "mongoose";
+import { Schema, Types } from 'mongoose'
 
 export const getVoiceStatus = async ({
   oldState,
@@ -49,7 +49,7 @@ export const getVoiceStatus = async ({
     });
 
     const isProtected = guildRecord?.protectedVoiceChannels.includes(
-      oldVoiceChannelRecord?._id as Types.ObjectId,
+      oldVoiceChannelRecord?._id as Schema.Types.ObjectId
     );
 
     const isEntry =
@@ -73,7 +73,7 @@ export const getVoiceStatus = async ({
     });
 
     const isProtected = guildRecord?.protectedVoiceChannels.includes(
-      voiceChannelRecord?._id as Types.ObjectId,
+      voiceChannelRecord?._id as Schema.Types.ObjectId,
     );
 
     const memberCount = oldChannel.members.size;

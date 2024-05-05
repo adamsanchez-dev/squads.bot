@@ -1,7 +1,11 @@
-import mongoose from "mongoose";
+import { IVoiceChannel } from 'interfaces/IVoiceChannel'
+import mongoose, { Schema } from 'mongoose'
 
-const VoiceChannelSchema = new mongoose.Schema(
+const VoiceChannelSchema = new mongoose.Schema<IVoiceChannel>(
   {
+    _id: {
+      type: mongoose.Schema.Types.ObjectId,
+    },
     guild: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Guild",
@@ -38,4 +42,4 @@ const VoiceChannelSchema = new mongoose.Schema(
   },
 );
 
-export default mongoose.model("VoiceChannel", VoiceChannelSchema);
+export default mongoose.model<IVoiceChannel>("VoiceChannel", VoiceChannelSchema);

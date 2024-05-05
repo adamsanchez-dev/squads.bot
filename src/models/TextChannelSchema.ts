@@ -1,6 +1,7 @@
+import { ITextChannel } from "interfaces/ITextChannel";
 import mongoose from "mongoose";
 
-const TextChannelSchema = new mongoose.Schema(
+const TextChannelSchema = new mongoose.Schema<ITextChannel>(
   {
     guild: {
       type: mongoose.Schema.Types.ObjectId,
@@ -38,4 +39,4 @@ const TextChannelSchema = new mongoose.Schema(
   },
 );
 
-export default mongoose.model("TextChannel", TextChannelSchema);
+export default mongoose.model<ITextChannel>("TextChannel", TextChannelSchema);

@@ -16,9 +16,9 @@ export const updateSlashCommands = async (client: Client) => {
     sync,
   ];
   try {
-    await client.application?.commands.set(
-      commands.map((command) => command.data),
-    );
+    const resolvedCommands = await Promise.all(commands.map((command) => command.data));
+
+    await client.application?.commands.set(resolvedCommands);
     return "Commands updated!";
   } catch (error) {
     console.error(error);

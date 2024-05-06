@@ -1,4 +1,9 @@
-import { ChannelType, Guild, GuildMember, VoiceBasedChannel } from "discord.js";
+import {
+  ChannelType,
+  Guild,
+  GuildMember,
+  VoiceBasedChannel,
+} from 'discord.js'
 
 export const createTempChannel = async ({
   guild,
@@ -17,5 +22,12 @@ export const createTempChannel = async ({
     name: `${platform && region ? `${platform}-${region} | Sala de ${member?.displayName}` : `Sala de ${member?.displayName}`}`,
     type: ChannelType.GuildVoice,
     parent: parentId,
+    permissionOverwrites: [
+      {
+        id: guild.roles.everyone.id,
+        allow: ["Speak", "Connect", "ViewChannel", "ReadMessageHistory", "SendMessages", "CreateInstantInvite", "Stream", "UseEmbeddedActivities"],
+        deny: ["EmbedLinks", "AttachFiles", "UseExternalEmojis", "UseExternalStickers", "UseApplicationCommands", "UseSoundboard", "UseExternalSounds"]
+      }
+    ]
   });
 };

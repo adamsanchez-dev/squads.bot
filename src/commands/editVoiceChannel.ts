@@ -8,7 +8,7 @@ import {
 
 import GuildSchema from "models/GuildSchema";
 import VoiceChannelSchema from "models/VoiceChannelSchema";
-import { Schema, Types } from "mongoose";
+import { Schema } from "mongoose";
 
 async function updateData(
   entry: boolean,

@@ -1,11 +1,8 @@
 import { IVoiceChannel } from 'interfaces/IVoiceChannel'
-import mongoose, { Schema } from 'mongoose'
+import mongoose from 'mongoose'
 
 const VoiceChannelSchema = new mongoose.Schema<IVoiceChannel>(
   {
-    _id: {
-      type: mongoose.Schema.Types.ObjectId,
-    },
     guild: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Guild",

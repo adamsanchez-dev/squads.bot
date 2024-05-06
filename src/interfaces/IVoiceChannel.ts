@@ -7,7 +7,6 @@ interface INameHistory {
 }
 
 export interface IVoiceChannel extends Document {
-  _id: Schema.Types.ObjectId;
   guild: Schema.Types.ObjectId;
   channelId: string;
   nameHistory: INameHistory[];

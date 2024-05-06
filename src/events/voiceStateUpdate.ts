@@ -1,4 +1,4 @@
-import { Events, GuildMember, VoiceState } from "discord.js";
+import { Component, ButtonStyle, Events, GuildMember, VoiceState } from 'discord.js'
 import { archiveTempChannel } from "functions/archiveTempChannel";
 import { createTempChannel } from "functions/createTempChannel";
 import { findOrCreateProfile } from "functions/findOrCreateProfile";
@@ -8,6 +8,8 @@ import GuildSchema from "models/GuildSchema";
 import ProfileSchema from 'models/ProfileSchema'
 import VoiceChannelHistorySchema from "models/VoiceChannelHistorySchema";
 import VoiceChannelSchema from "models/VoiceChannelSchema";
+import { BasicButtonRow } from 'ui/buttons/BasicButtonRow';
+import { BasicEmbed } from 'ui/embeds/BasicEmbed'
 
 const fetchDatabaseRecords = async (state: VoiceState) => {
   const guildRecord = await GuildSchema.findOne({
@@ -35,13 +37,54 @@ const voiceStateUpdateHandler = async (
 
   if (action === "connect") {
     if (isEntry) {
-      await createTempChannel({
+      const createdChannel = await createTempChannel({
         guild: newState.guild,
         parentId: newState.channel?.parentId as string,
         member: newState.member as GuildMember,
-      }).then((channel) => {
-        newState.setChannel(channel);
+      }).then(async (channel) => {
+        try {
+          if (newState.member?.voice.channel) {
+            await newState.setChannel(channel);
+          }
+          return channel;
+        } catch (error) {
+          await archiveTempChannel({channel: channel})
+          await VoiceChannelSchema.updateOne({ channelId: channel.id }, { archivedAt: new Date() });
+        }
       });
+
+      if (createdChannel) {
+        if (createdChannel?.members?.size < 1) {
+          await archiveTempChannel({channel: createdChannel})
+          await VoiceChannelSchema.updateOne({ channelId: createdChannel.id }, { archivedAt: new Date() });
+        } else {
+          createdChannel?.send({
+            embeds: [await BasicEmbed({
+              color: "Blurple",
+              title: "Voice Channel Update",
+              description: "GG",
+              fields: [
+                {
+                  name: "Platform",
+                  value: "N/A",
+                },
+                {
+                  name: "Region",
+                  value: "N/A",
+                },
+              ],
+            })],
+            components: [
+              await BasicButtonRow({
+                buttons: [
+                  {customId: "open-alert", label: "Solicitar soporte", style: ButtonStyle.Primary},
+                  {customId: "increase-limit", label: "-", style: ButtonStyle.Primary}
+                ]
+              }),
+            ]
+          })
+        }
+      }
     }
 
     const { guildRecord, voiceChannelRecord, profileRecord } = await fetchDatabaseRecords(newState);
@@ -65,13 +108,54 @@ const voiceStateUpdateHandler = async (
     }
 
     if (isEntry) {
-      await createTempChannel({
+      const createdChannel = await createTempChannel({
         guild: newState.guild,
         parentId: newState.channel?.parentId as string,
         member: newState.member as GuildMember,
-      }).then((channel) => {
-        newState.setChannel(channel);
+      }).then(async (channel) => {
+        try {
+          if (newState.member?.voice.channel) {
+            await newState.setChannel(channel);
+          }
+          return channel;
+        } catch (error) {
+          await archiveTempChannel({channel: channel})
+          await VoiceChannelSchema.updateOne({ channelId: channel.id }, { archivedAt: new Date() });
+        }
       });
+
+      if (createdChannel) {
+        if (createdChannel?.members?.size < 1) {
+          await archiveTempChannel({channel: createdChannel})
+          await VoiceChannelSchema.updateOne({ channelId: createdChannel.id }, { archivedAt: new Date() });
+        } else {
+          createdChannel?.send({
+            embeds: [await BasicEmbed({
+              color: "Blurple",
+              title: "Voice Channel Update",
+              description: "GG",
+              fields: [
+                {
+                  name: "Platform",
+                  value: "N/A",
+                },
+                {
+                  name: "Region",
+                  value: "N/A",
+                },
+              ],
+            })],
+            components: [
+              await BasicButtonRow({
+                buttons: [
+                  {customId: "open-alert", label: "Solicitar soporte", style: ButtonStyle.Primary},
+                  {customId: "increase-limit", label: "-", style: ButtonStyle.Primary}
+                ]
+              }),
+            ]
+          })
+        }
+      }
     }
 
     const { guildRecord, profileRecord } = await fetchDatabaseRecords(newState);

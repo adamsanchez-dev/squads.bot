@@ -1,4 +1,4 @@
-import { Component, ButtonStyle, Events, GuildMember, VoiceState } from 'discord.js'
+import { Events, GuildMember, VoiceState } from 'discord.js'
 import { archiveTempChannel } from "functions/archiveTempChannel";
 import { createTempChannel } from "functions/createTempChannel";
 import { findOrCreateProfile } from "functions/findOrCreateProfile";
@@ -8,8 +8,9 @@ import GuildSchema from "models/GuildSchema";
 import ProfileSchema from 'models/ProfileSchema'
 import VoiceChannelHistorySchema from "models/VoiceChannelHistorySchema";
 import VoiceChannelSchema from "models/VoiceChannelSchema";
-import { BasicButtonRow } from 'ui/buttons/BasicButtonRow';
+import { ChannelSettingsButtons } from 'ui/buttons/ChannelSettingsButtons'
 import { BasicEmbed } from 'ui/embeds/BasicEmbed'
+import { ChannelSettingsEmbed } from 'ui/embeds/ChannelSettingsEmbed'
 
 const fetchDatabaseRecords = async (state: VoiceState) => {
   const guildRecord = await GuildSchema.findOne({
@@ -59,28 +60,9 @@ const voiceStateUpdateHandler = async (
           await VoiceChannelSchema.updateOne({ channelId: createdChannel.id }, { archivedAt: new Date() });
         } else {
           createdChannel?.send({
-            embeds: [await BasicEmbed({
-              color: "Blurple",
-              title: "Voice Channel Update",
-              description: "GG",
-              fields: [
-                {
-                  name: "Platform",
-                  value: "N/A",
-                },
-                {
-                  name: "Region",
-                  value: "N/A",
-                },
-              ],
-            })],
+            embeds: [await ChannelSettingsEmbed()],
             components: [
-              await BasicButtonRow({
-                buttons: [
-                  {customId: "open-alert", label: "Solicitar soporte", style: ButtonStyle.Primary},
-                  {customId: "increase-limit", label: "-", style: ButtonStyle.Primary}
-                ]
-              }),
+              await ChannelSettingsButtons()
             ]
           })
         }
@@ -130,28 +112,9 @@ const voiceStateUpdateHandler = async (
           await VoiceChannelSchema.updateOne({ channelId: createdChannel.id }, { archivedAt: new Date() });
         } else {
           createdChannel?.send({
-            embeds: [await BasicEmbed({
-              color: "Blurple",
-              title: "Voice Channel Update",
-              description: "GG",
-              fields: [
-                {
-                  name: "Platform",
-                  value: "N/A",
-                },
-                {
-                  name: "Region",
-                  value: "N/A",
-                },
-              ],
-            })],
+            embeds: [await ChannelSettingsEmbed()],
             components: [
-              await BasicButtonRow({
-                buttons: [
-                  {customId: "open-alert", label: "Solicitar soporte", style: ButtonStyle.Primary},
-                  {customId: "increase-limit", label: "-", style: ButtonStyle.Primary}
-                ]
-              }),
+              await ChannelSettingsButtons()
             ]
           })
         }

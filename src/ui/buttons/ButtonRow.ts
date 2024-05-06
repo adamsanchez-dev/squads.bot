@@ -1,19 +1,28 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
-export async function BasicButtonRow({
+export async function ButtonRow({
 buttons
 }: {
 buttons: {
   customId: string;
-  label: string;
-  style: ButtonStyle
+  label?: string;
+  style: ButtonStyle;
+  emoji?: string;
 }[]
 }) {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
   ...buttons.map((button) => {
-     return new ButtonBuilder()
+     const builder = new ButtonBuilder()
       .setCustomId(button.customId)
-      .setLabel(button.label)
       .setStyle(button.style)
+
+    if (button.label) {
+      builder.setLabel(button.label)
+    }
+
+      if (button.emoji) {
+        builder.setEmoji(button.emoji)
+      }
+      return builder
     })
   );
 }

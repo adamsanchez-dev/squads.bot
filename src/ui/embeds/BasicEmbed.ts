@@ -15,8 +15,7 @@ export const BasicEmbed = async ({
 }) => {
   const embed = new EmbedBuilder()
   .setColor(color)
-  .setTitle(title)
-  .setDescription(description)
+
   .addFields(
     ...fields
   )

@@ -61,9 +61,7 @@ const voiceStateUpdateHandler = async (
         } else {
           createdChannel?.send({
             embeds: [await ChannelSettingsEmbed()],
-            components: [
-              await ChannelSettingsButtons()
-            ]
+            components: await ChannelSettingsButtons()
           })
         }
       }
@@ -113,9 +111,7 @@ const voiceStateUpdateHandler = async (
         } else {
           createdChannel?.send({
             embeds: [await ChannelSettingsEmbed()],
-            components: [
-              await ChannelSettingsButtons()
-            ]
+            components: await ChannelSettingsButtons()
           })
         }
       }

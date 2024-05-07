@@ -1,5 +1,6 @@
-import { Client, CommandInteraction } from "discord.js";
+import { ButtonInteraction, Client, CommandInteraction } from "discord.js";
 import * as fs from "fs";
+import { openAlert } from "functions/openAlert";
 import * as path from "path";
 
 async function loadHandler(
@@ -59,3 +60,12 @@ export const EventHandler = (client: Client) => {
     }
   });
 };
+
+export const ButtonHandler = ({interaction}:{interaction: ButtonInteraction}) => {
+  switch (interaction.customId) {
+    case "open-alert":
+      return openAlert(interaction)
+    default:
+      return null
+  }
+}

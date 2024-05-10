@@ -1,7 +1,7 @@
-import { BasicEmbed } from 'ui/embeds/BasicEmbed'
+import { Embed } from 'ui/embeds/Embed'
 
-export async function ChannelSettingsEmbed() {
-  return await BasicEmbed({
+export function ChannelSettingsEmbed() {
+  return Embed({
     color: "Blurple",
     title: "AJUSTES DE SALA <:settings:1237146492595081278>",
     description: "Puedes personalizar tu sala con las siguientes opciones",

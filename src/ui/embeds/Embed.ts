@@ -1,6 +1,6 @@
 import { ColorResolvable, EmbedBuilder } from 'discord.js'
 
-export const BasicEmbed = async ({
+export function Embed ({
   color,
   title,
   description,
@@ -8,11 +8,11 @@ export const BasicEmbed = async ({
   fields
 }:{
   color: ColorResolvable;
-  title: string;
-  description: string;
+  title?: string;
+  description?: string;
   image?: string;
   fields: { name: string; value: string }[];
-}) => {
+}) {
   const embed = new EmbedBuilder()
   .setColor(color)
 

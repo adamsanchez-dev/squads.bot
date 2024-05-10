@@ -1,10 +1,10 @@
 import { ButtonStyle } from 'discord.js'
 import { ButtonRows } from 'ui/buttons/ButtonRows'
 
-export async function ChannelSettingsButtons() {
-  return await ButtonRows({
+export function ChannelSettingsButtons() {
+  return ButtonRows({
     buttons: [
-      {customId: "open-alert", emoji: "<:message:1237142504684519484>", style: ButtonStyle.Primary},
+      {customId: "open-alert", emoji: "<:message:1237142504684519484>", style: ButtonStyle.Danger},
       {customId: "change-channel-name", emoji: "<:edit:1237143264004411443>", style: ButtonStyle.Primary},
       {customId: "increase-limit", emoji: "<:increaselimit:1237136087155998811>", style: ButtonStyle.Primary},
       {customId: "decrease-limit", emoji: "<:decreaselimit:1237136013302960168>", style: ButtonStyle.Primary}

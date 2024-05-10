@@ -5,7 +5,7 @@ import {
   VoiceBasedChannel,
 } from 'discord.js'
 
-export const createTempChannel = async ({
+export const tempChannelCreate = async ({
   guild,
   parentId,
   member,
@@ -22,6 +22,7 @@ export const createTempChannel = async ({
     name: `${platform && region ? `${platform}-${region} | Sala de ${member?.displayName}` : `Sala de ${member?.displayName}`}`,
     type: ChannelType.GuildVoice,
     parent: parentId,
+    userLimit: 1,
     permissionOverwrites: [
       {
         id: guild.roles.everyone.id,

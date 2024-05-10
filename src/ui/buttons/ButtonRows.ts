@@ -1,6 +1,6 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 
-export async function ButtonRows({
+export function ButtonRows({
   buttons
 }: {
   buttons: {

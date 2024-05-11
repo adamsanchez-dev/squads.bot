@@ -1,5 +1,7 @@
 import { Events, GuildMember, Role } from "discord.js";
+import { findOrCreateProfile } from 'functions/findOrCreateProfile'
 import { updateProfileSettings } from 'functions/updateProfileSettings'
+import { IProfile } from 'interfaces/IProfile'
 import { differenceWith, isEqual } from "lodash";
 import GuildSchema from "models/GuildSchema";
 import ProfileSchema from 'models/ProfileSchema'
@@ -128,6 +130,10 @@ const memberUpdateHandler = async (
         }
       }
     }
+  }
+
+  if (changes.nickname) {
+    await findOrCreateProfile(newMember as unknown as IProfile);
   }
 };
 export default {

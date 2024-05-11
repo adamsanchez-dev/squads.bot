@@ -22,6 +22,7 @@ export interface IProfile extends Document {
   avatar?: string;
   bot: boolean;
   settings: IProfileSettings;
-  nameHistory: INameHistory[];
+  displayNameHistory: INameHistory[];
+  usernameHistory: INameHistory[];
   voiceChannelTime: IVoiceChannelTime;
 }

@@ -32,7 +32,20 @@ const ProfileSchema = new mongoose.Schema<IProfile>(
         ref: "Role"
       },
     },
-    nameHistory: [
+    displayNameHistory: [
+      {
+        name: {
+          type: String,
+          required: true,
+        },
+        _id: false,
+        timestamp: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+    usernameHistory: [
       {
         name: {
           type: String,

@@ -1,4 +1,4 @@
-import { GuildMember, User } from 'discord.js'
+import { GuildMember } from 'discord.js'
 import { IProfile } from "interfaces/IProfile";
 import ProfileSchema from "models/ProfileSchema";
 
@@ -20,23 +20,49 @@ export async function findOrCreateProfile(profile: IProfile | GuildMember) {
     profileId = profile.profileId;
   }
 
-  return await ProfileSchema.findOneAndUpdate(
+  const existingProfile = await ProfileSchema.findOne({ profileId: profileId });
+
+  let pushToDisplayNameHistory = {};
+  let pushToUsernameHistory = {};
+
+  if (existingProfile) {
+    const mostRecentDisplayNameHistory = existingProfile.displayNameHistory[existingProfile.displayNameHistory.length - 1];
+    if (!mostRecentDisplayNameHistory || mostRecentDisplayNameHistory.name !== profile.displayName) {
+      pushToDisplayNameHistory = { $push: { displayNameHistory: { name: profile.displayName } } };
+    }
+
+    const mostRecentUsernameHistory = existingProfile.usernameHistory[existingProfile.usernameHistory.length - 1];
+    if (!mostRecentUsernameHistory || mostRecentUsernameHistory.name !== username) {
+      pushToUsernameHistory = { $push: { usernameHistory: { name: username } } };
+    }
+  } else {
+    pushToDisplayNameHistory = { displayNameHistory: { name: profile.displayName } };
+    pushToUsernameHistory = { usernameHistory: { name: username } };
+  }
+
+  const updatedProfile = await ProfileSchema.findOneAndUpdate(
     { profileId: profileId },
     {
       $setOnInsert: {
         avatar,
-        displayName: profile.displayName,
-        username,
         bot: isBot,
         voiceChannelTime: {
           time: 0,
           timestamp: Date.now(),
         }
       },
+      $set: {
+        displayName: profile.displayName,
+        username: username,
+      },
+      ...pushToDisplayNameHistory,
+      ...pushToUsernameHistory
     },
     {
       new: true,
       upsert: true,
-    },
-  ).populate(["settings.platform", "settings.region"])
+    }
+  ).populate(["settings.platform", "settings.region"]);
+
+  return updatedProfile;
 }

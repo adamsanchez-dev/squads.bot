@@ -1,10 +1,13 @@
-import { Document, Schema } from "mongoose";
+import { IGuild } from 'interfaces/IGuild'
+import { IProfile } from 'interfaces/IProfile'
+import { IVoiceChannel } from 'interfaces/IVoiceChannel'
+import { Document } from "mongoose";
 
 export interface IVoiceChannelHistoric extends Document {
-  guild: Schema.Types.ObjectId;
-  channel: Schema.Types.ObjectId;
-  profile: Schema.Types.ObjectId;
+  guild: IGuild;
+  channel: IVoiceChannel;
+  profile: IProfile;
   type: string;
-  from: Schema.Types.ObjectId;
-  to: Schema.Types.ObjectId;
+  from: IVoiceChannel;
+  to: IVoiceChannel;
 }

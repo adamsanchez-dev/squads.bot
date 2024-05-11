@@ -17,7 +17,7 @@ const channelUpdateHandler = async (
   newChannel: VoiceChannel | TextChannel,
 ) => {
   type ChannelProps = TextChannel & VoiceChannel;
-  let changes: { [key: string]: { before: any; after: any } } = {};
+  let changes: { [key: string]: { before?: ChannelProps; after?: ChannelProps } } = {};
 
   for (let key in oldChannel) {
     if (
@@ -52,7 +52,7 @@ const channelUpdateHandler = async (
 
     const auditEntry = fetchedLogs.entries.first();
     const profileRecord = await findOrCreateProfile(
-      auditEntry?.executor! as any as IProfile,
+      auditEntry?.executor! as unknown as IProfile,
     );
 
     newChannel.type === ChannelType.GuildText &&

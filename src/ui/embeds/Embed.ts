@@ -11,7 +11,7 @@ export function Embed ({
   title?: string;
   description?: string;
   image?: string;
-  fields: { name: string; value: string }[];
+  fields: { name: string; value: string, inline?: boolean }[];
 }) {
   const embed = new EmbedBuilder()
   .setColor(color)
@@ -21,6 +21,8 @@ export function Embed ({
   )
 
   image && embed.setImage(image)
+  title && embed.setTitle(title)
+  description && embed.setDescription(description)
 
   return embed
 }

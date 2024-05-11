@@ -1,20 +1,42 @@
+import { GuildMember } from 'discord.js'
+import timestamp from 'functions/timestamp'
 import { Embed } from 'ui/embeds/Embed'
 
-export function ChannelSettingsEmbed() {
+export function ChannelSettingsEmbed({
+  creator
+}: {
+  creator: {
+    profileId: string
+  }
+}) {
   return Embed({
     color: "Blurple",
     title: "AJUSTES DE SALA <:settings:1237146492595081278>",
-    description: "Puedes personalizar tu sala con las siguientes opciones",
+    description: "Personaliza tu sala con las siguientes opciones",
     fields: [
       {
-        name: "AJUSTES DE SALA <:settings:1237146492595081278>",
-        value: "Personaliza tu sala con las siguientes opciones",
+        name: "Contactar moderación",
+        value: "<:message:1237142504684519484>",
+        inline: true
       },
       {
-        name: "▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔",
-        value: "<:message:1237142504684519484> - Alerta al equipo de moderación" +
-          "\n\n<:edit:1237143264004411443> - Editar el nombre de la sala" +
-          "\n\n<:increaselimit:1237136087155998811> ┃ <:decreaselimit:1237136013302960168> - Ajustar limite de sala",
+        name: "Editar nombre de sala",
+        value: "<:message:1237142504684519484>",
+        inline: true
+      },
+      {
+        name: "Ajustar limite de sala",
+        value: "<:increaselimit:1237136087155998811> ┃ <:decreaselimit:1237136013302960168>",
+      },
+      {
+        name: "Creador de sala",
+        value: `<@${creator.profileId}>`,
+        inline: true
+      },
+      {
+        name: "Creación de sala",
+        value: timestamp({ format: "relative_time", date: new Date() }).discord_timestamp as string,
+        inline: true
       },
     ],
   })

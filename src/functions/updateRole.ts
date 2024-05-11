@@ -11,7 +11,7 @@ export const updateRole = async ({
   abbreviation: string;
   type: string;
 }) => {
-  const updates: Record<string, any> = {};
+  const updates: Record<string, string> = {};
 
   if (type) {
     updates["type"] = type;
@@ -47,6 +47,7 @@ export const updateRole = async ({
           },
           $pull: {
             regionRoles: roleRecord._id,
+            alertRoles: roleRecord._id,
           },
         },
         { new: true, upsert: true },
@@ -60,6 +61,21 @@ export const updateRole = async ({
           },
           $pull: {
             platformRoles: roleRecord._id,
+            alertRoles: roleRecord._id,
+          },
+        },
+        { new: true, upsert: true },
+      );
+    } else if (type === "alert") {
+      await GuildSchema.findOneAndUpdate(
+        { guildId: role.guild.id },
+        {
+          $addToSet: {
+            alertRoles: roleRecord._id,
+          },
+          $pull: {
+            platformRoles: roleRecord._id,
+            regionRoles: roleRecord._id
           },
         },
         { new: true, upsert: true },

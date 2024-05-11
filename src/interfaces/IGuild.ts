@@ -1,17 +1,20 @@
-import { Document, Schema } from "mongoose";
+import { ITextChannel } from 'interfaces/ITextChannel'
+import { Document } from "mongoose";
+import { IRole } from './IRole';
 
 export interface IGuild extends Document {
   guildId: string;
   protectedUsers: string[];
   protectedRoles: string[];
-  entryChannel: Schema.Types.ObjectId;
-  protectedTextChannels: Schema.Types.ObjectId[];
-  protectedVoiceChannels: Schema.Types.ObjectId[];
-  platformRoles: Schema.Types.ObjectId[];
-  regionRoles: Schema.Types.ObjectId[];
-  alertsChannel: Schema.Types.ObjectId;
-  banNotificationsChannel: Schema.Types.ObjectId;
-  timeoutNotificationsChannel: Schema.Types.ObjectId;
+  entryChannel: ITextChannel;
+  protectedTextChannels: ITextChannel[];
+  protectedVoiceChannels: ITextChannel[];
+  platformRoles: IRole[];
+  regionRoles: IRole[];
+  alertRoles: IRole[];
+  alertsChannel: ITextChannel;
+  banNotificationsChannel: ITextChannel;
+  timeoutNotificationsChannel: ITextChannel;
   memberCount: number;
   banCount: number;
 }

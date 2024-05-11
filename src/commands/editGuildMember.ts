@@ -2,6 +2,7 @@ import { SlashCommandBuilder } from "@discordjs/builders";
 import { CommandInteraction, Events, PermissionsBitField } from "discord.js";
 import { findOrCreateProfile } from "functions/findOrCreateProfile";
 import { updateProfileSettings } from "functions/updateProfileSettings";
+import GuildSchema from 'models/GuildSchema'
 import RoleSchema from 'models/RoleSchema'
 
 async function handleError(
@@ -98,23 +99,13 @@ export default {
 
     const memberAdvancedSettings = interaction.options.get("avanzado")?.value;
     if (!memberAdvancedSettings && guildMember) {
-
-      const hasPlatform = !!interaction.options.get("plataforma")?.value
-      const hasRegion = !!interaction.options.get("región")?.value
-
-      const platformRoleRecord = await RoleSchema.findOne({
-        ...(hasPlatform && { type: "platform"}),
-        abbreviation: interaction.options.get("plataforma")?.value as string,
-      })
-
-      const regionRoleRecord = await RoleSchema.findOne({
-        ...(hasRegion && { type: "region"}),
-        abbreviation: interaction.options.get("región")?.value as string,
-      })
+      const guildRecord = await GuildSchema.findOne({
+        guildId: interaction.guild?.id,
+      })?.populate(["platformRoles", "regionRoles"])
 
       const memberSettings = {
-        platform: platformRoleRecord?._id,
-        region: regionRoleRecord?._id
+        platform: guildRecord?.platformRoles?.find(role => role.abbreviation === interaction.options.get("plataforma")?.value),
+        region: guildRecord?.regionRoles?.find(role => role.abbreviation === interaction.options.get("región")?.value),
       };
 
       try {

@@ -37,6 +37,7 @@ export default {
         .addChoices(
           { name: "Plataforma", value: "platform" },
           { name: "Región", value: "region" },
+          { name: "Aleras", value: "alert" },
         )
         .setRequired(true),
     )

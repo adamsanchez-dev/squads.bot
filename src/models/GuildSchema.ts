@@ -45,6 +45,12 @@ const GuildSchema = new mongoose.Schema<IGuild>(
         ref: "Role",
       },
     ],
+    alertRoles: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Role",
+      },
+    ],
     alertsChannel: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "TextChannel",

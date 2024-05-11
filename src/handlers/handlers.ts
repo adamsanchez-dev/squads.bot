@@ -1,4 +1,9 @@
-import { ButtonInteraction, Client, CommandInteraction, GuildMember, VoiceChannel } from 'discord.js'
+import {
+  ButtonInteraction,
+  Client, ClientEvents,
+  CommandInteraction,
+  VoiceChannel,
+} from 'discord.js'
 import * as fs from "fs";
 import { channelLimitEdit } from 'functions/channelLimitEdit'
 import { channelNameEdit } from 'functions/channelNameEdit'
@@ -6,10 +11,19 @@ import { handleAlert } from "functions/handleAlert";
 import * as path from "path";
 import { ErrorEmbed } from 'ui/embeds/ErrorEmbed'
 
+interface Handler {
+  name: string;
+  run: Function;
+  once?: boolean;
+  data?: {
+    name: string;
+  };
+}
+
 async function loadHandler(
   filePath: string,
   client: Client,
-  handlerAction: (handler: any, client: Client) => void,
+  handlerAction: (handler: Handler, client: Client) => void,
 ) {
   const handler = (await import(filePath)).default;
   handlerAction(handler, client);
@@ -18,7 +32,7 @@ async function loadHandler(
 function processFilesInDirectory(
   directoryPath: string,
   client: Client,
-  handlerAction: (handler: any, client: Client) => void,
+  handlerAction: (handler: Handler, client: Client) => void,
 ) {
   const filesInDirectory = fs
     .readdirSync(directoryPath)
@@ -32,7 +46,7 @@ function processFilesInDirectory(
 async function loadHandlers(
   client: Client,
   handlersFolder: string,
-  handlerAction: (handler: any, client: Client) => void,
+  handlerAction: (handler: Handler, client: Client) => void,
 ) {
   const parentDirName = path.resolve(__dirname, "../");
   const handlerDirectoryPath = path.join(parentDirName, handlersFolder);
@@ -44,7 +58,7 @@ export const CommandHandler = (client: Client) => {
     client.on(command.name, async (interaction: CommandInteraction) => {
       if (
         !interaction.isCommand() ||
-        interaction.commandName !== command.data.name
+        interaction.commandName !== command?.data?.name
       )
         return;
       command.run(interaction);
@@ -54,7 +68,7 @@ export const CommandHandler = (client: Client) => {
 
 export const EventHandler = (client: Client) => {
   loadHandlers(client, "events", (event, client) => {
-    const eventFunction = (...args: any[]) => event.run(...args);
+    const eventFunction = (...args: ClientEvents[]) => event.run(...args);
 
     if (event.once) {
       client.once(event.name, eventFunction);
@@ -89,6 +103,7 @@ export const ButtonHandler = async ({ interaction, isModalSubmit }: {
 
   switch (interaction.customId) {
     case "open-alert":
+    case "delete-alert":
       return handleAlert({ interaction, isModalSubmit })
     case "change-channel-name":
       return channelNameEdit({ interaction, isModalSubmit })

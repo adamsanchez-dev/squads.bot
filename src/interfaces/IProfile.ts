@@ -1,8 +1,8 @@
-import { Schema } from 'mongoose'
+import { IRole } from 'interfaces/IRole'
 
 export interface IProfileSettings {
-  platform?: Schema.Types.ObjectId;
-  region?: Schema.Types.ObjectId;
+  platform?: IRole;
+  region?: IRole;
 }
 
 interface INameHistory {

@@ -1,5 +1,7 @@
-import { ButtonInteraction, ModalSubmitInteraction, TextChannel } from 'discord.js'
+import { ButtonInteraction, GuildMember, ModalSubmitInteraction, TextChannel, VoiceChannel } from 'discord.js'
 import GuildSchema from 'models/GuildSchema'
+import { AlertButtons } from 'ui/buttons/AlertButtons'
+import { AlertEmbed } from 'ui/embeds/AlertEmbed'
 import {OpenAlertModal} from 'ui/modals/OpenAlertModal'
 
 export const handleAlert = async ({
@@ -16,12 +18,21 @@ export const handleAlert = async ({
 
       const guildRecord = await GuildSchema.findOne({
         guildId: interaction?.guildId as string,
-      }).populate('alertsChannel');
+      }).populate(['alertsChannel', 'alertRoles']);
 
-/*       const alertsChannel = interaction.guild?.channels?.cache.get(guildRecord?.alertsChannel?.channelId as string) as TextChannel
+      const alertsChannel = interaction.guild?.channels?.cache.get(guildRecord?.alertsChannel?.channelId as string) as TextChannel
+
       alertsChannel?.send({
-        content: reason
-      }) */
+        content: `>>> ${guildRecord?.alertRoles.map(role => `<@&${role.roleId}>`).join(' ')}`,
+        embeds: [AlertEmbed({
+          alert: {
+            channel: interaction?.channel as VoiceChannel,
+            alertCreator: interaction?.member as GuildMember,
+            reason: reason as string
+          }
+        })],
+        components: AlertButtons()
+      })
 
       interaction.reply({
         content: "Alerta creada, te atenderemos lo antes posible.",
@@ -29,9 +40,14 @@ export const handleAlert = async ({
       })
     }
   } else {
+    if (interaction.customId === "delete-alert") {
+      interaction.message?.delete()
+    }
     if ('showModal' in interaction) {
-      const modal = OpenAlertModal()
-      interaction.showModal(modal);
+      if (interaction.customId === "open-alert") {
+        const modal = OpenAlertModal()
+        interaction.showModal(modal);
+      }
     }
   }
 }

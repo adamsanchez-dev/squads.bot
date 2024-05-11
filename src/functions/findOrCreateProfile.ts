@@ -1,4 +1,4 @@
-import { GuildMember } from "discord.js";
+import { GuildMember, User } from 'discord.js'
 import { IProfile } from "interfaces/IProfile";
 import ProfileSchema from "models/ProfileSchema";
 
@@ -38,5 +38,5 @@ export async function findOrCreateProfile(profile: IProfile | GuildMember) {
       new: true,
       upsert: true,
     },
-  );
+  ).populate(["settings.platform", "settings.region"])
 }

@@ -26,7 +26,7 @@ export const tempChannelCreate = async ({
     permissionOverwrites: [
       {
         id: guild.roles.everyone.id,
-        allow: ["Speak", "Connect", "ViewChannel", "ReadMessageHistory", "SendMessages", "CreateInstantInvite", "Stream", "UseEmbeddedActivities"],
+        allow: ["Speak", "Connect", "ViewChannel", "ReadMessageHistory", "SendMessages", "CreateInstantInvite", "Stream", "UseEmbeddedActivities", "UseVAD"],
         deny: ["EmbedLinks", "AttachFiles", "UseExternalEmojis", "UseExternalStickers", "UseApplicationCommands", "UseSoundboard", "UseExternalSounds"]
       }
     ]

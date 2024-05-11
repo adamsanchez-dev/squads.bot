@@ -23,7 +23,7 @@ export const getVoiceStatus = async ({
       guildId: newChannel?.guild.id as string,
     }).populate(["entryChannel"])
 
-    const isEntry = guildRecord?.entryChannel?.id === newChannel.id
+    const isEntry = guildRecord?.entryChannel?.channelId === newChannel.id
     const memberCount = newChannel.members.size;
     return {
       action: "connect",
@@ -37,7 +37,7 @@ export const getVoiceStatus = async ({
     }).populate(["protectedVoiceChannels", "entryChannel"])
 
     const isProtected = guildRecord?.protectedVoiceChannels.some(channel => channel.channelId === oldChannel.id);
-    const isEntry = guildRecord?.entryChannel?.id === newChannel.id
+    const isEntry = guildRecord?.entryChannel?.channelId === newChannel.id
 
     const memberCount = oldChannel.members.size;
     return {

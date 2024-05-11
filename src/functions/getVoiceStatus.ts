@@ -21,10 +21,9 @@ export const getVoiceStatus = async ({
   if (newChannel && !oldChannel) {
     const guildRecord = await GuildSchema.findOne({
       guildId: newChannel?.guild.id as string,
-    }).populate(["protectedVoiceChannels"])
+    }).populate(["entryChannel"])
 
-    const isEntry = guildRecord?.protectedVoiceChannels.some(channel => channel.channelId === newChannel.id);
-
+    const isEntry = guildRecord?.entryChannel?.id === newChannel.id
     const memberCount = newChannel.members.size;
     return {
       action: "connect",
@@ -35,10 +34,10 @@ export const getVoiceStatus = async ({
   if (newChannel && oldChannel && newChannelId !== oldChannelId) {
     const guildRecord = await GuildSchema.findOne({
       guildId: oldChannel?.guild.id as string,
-    }).populate(['protectedVoiceChannels'])
+    }).populate(["protectedVoiceChannels", "entryChannel"])
 
     const isProtected = guildRecord?.protectedVoiceChannels.some(channel => channel.channelId === oldChannel.id);
-    const isEntry = guildRecord?.protectedVoiceChannels.some(channel => channel.channelId === newChannel.id);
+    const isEntry = guildRecord?.entryChannel?.id === newChannel.id
 
     const memberCount = oldChannel.members.size;
     return {

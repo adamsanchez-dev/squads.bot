@@ -38,7 +38,7 @@ const memberUpdateHandler = async (
 
     const profileRecord = await ProfileSchema.findOne({
       profileId: newMember.user.id,
-    }).populate("settings.platform settings.region");
+    })?.populate(["settings.platform", "settings.region"]);
 
     if (!profileRecord) {
       throw new Error("Profile not found");

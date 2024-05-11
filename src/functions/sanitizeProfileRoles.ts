@@ -11,7 +11,7 @@ export async function sanitizeMemberRoles ({
 }) {
 
   const guildRecord = await GuildSchema.findOne({ guildId: guild.id, })?.populate(["platformRoles", "regionRoles"])
-  const profileRecord = await ProfileSchema.findOne({ profileId: member.user.id })?.populate("settings.platform settings.region");
+  const profileRecord = await ProfileSchema.findOne({ profileId: member.user.id })?.populate(["settings.platform", "settings.region"]);
 
   const roleTypes = [
     { roles: guildRecord?.platformRoles, profileRole: profileRecord?.settings?.platform?.roleId },
@@ -33,7 +33,6 @@ export async function sanitizeMemberRoles ({
       }
     }
 
-    console.log(roleType.profileRole, member.roles.cache.has(roleType?.profileRole as string))
     if (roleType.profileRole && !member.roles.cache.has(roleType.profileRole)) {
       let role = guild.roles.cache.get(roleType.profileRole);
       if (role) {

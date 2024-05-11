@@ -98,10 +98,6 @@ const voiceStateUpdateHandler = async (
   }
 
   if (action === "move") {
-    sanitizeMemberRoles({
-      member: newState.member as GuildMember,
-      guild: newState.guild,
-    })
     if (!isProtected && !memberCount) {
       await tempChannelArchive({ channel: oldState.channel });
     }
@@ -166,8 +162,8 @@ const voiceStateUpdateHandler = async (
 
   if (action === "disconnect" && !memberCount) {
     sanitizeMemberRoles({
-      member: newState.member as GuildMember,
-      guild: newState.guild,
+      member: oldState.member as GuildMember,
+      guild: oldState.guild,
     })
     !isProtected && (await tempChannelArchive({ channel: oldState.channel }));
     const { guildRecord, profileRecord } = await fetchDatabaseRecords(oldState);

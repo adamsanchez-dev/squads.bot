@@ -1,30 +1,37 @@
 import { Events, GuildMember, VoiceState } from 'discord.js'
-import { archiveTempChannel } from "functions/archiveTempChannel";
-import { createTempChannel } from "functions/createTempChannel";
+import { tempChannelArchive } from "functions/tempChannelArchive";
+import { tempChannelCreate } from "functions/tempChannelCreate";
 import { findOrCreateProfile } from "functions/findOrCreateProfile";
 import { getVoiceStatus } from "functions/getVoiceStatus";
 import { IProfile } from "interfaces/IProfile";
 import GuildSchema from "models/GuildSchema";
 import ProfileSchema from 'models/ProfileSchema'
+import RoleSchema from 'models/RoleSchema'
 import VoiceChannelHistorySchema from "models/VoiceChannelHistorySchema";
 import VoiceChannelSchema from "models/VoiceChannelSchema";
 import { ChannelSettingsButtons } from 'ui/buttons/ChannelSettingsButtons'
-import { BasicEmbed } from 'ui/embeds/BasicEmbed'
 import { ChannelSettingsEmbed } from 'ui/embeds/ChannelSettingsEmbed'
 
 const fetchDatabaseRecords = async (state: VoiceState) => {
   const guildRecord = await GuildSchema.findOne({
-    guildId: state.guild.id as string,
+    guildId: state?.guild.id as string,
   });
   const voiceChannelRecord = await VoiceChannelSchema.findOne({
-    channelId: state.channelId as string,
+    channelId: state?.channelId as string,
   });
 
   const profileRecord = await findOrCreateProfile(
-    state.member! as any as IProfile,
+    state?.member! as any as IProfile,
   );
 
-  return { guildRecord, voiceChannelRecord, profileRecord };
+  const roleRecord = await RoleSchema.find({
+    '$or': [
+      { _id: profileRecord.settings.platform },
+      { _id: profileRecord.settings.region }
+    ]
+  });
+
+  return { guildRecord, voiceChannelRecord, profileRecord, roleRecord };
 };
 
 const voiceStateUpdateHandler = async (
@@ -38,10 +45,16 @@ const voiceStateUpdateHandler = async (
 
   if (action === "connect") {
     if (isEntry) {
-      const createdChannel = await createTempChannel({
+      const { roleRecord } = await fetchDatabaseRecords(newState);
+      const platform = roleRecord?.find(role => role.type === "platform")?.abbreviation?.toUpperCase()
+      const region = roleRecord?.find(role => role.type === "region")?.abbreviation?.toUpperCase()
+
+      const createdChannel = await tempChannelCreate({
         guild: newState.guild,
         parentId: newState.channel?.parentId as string,
         member: newState.member as GuildMember,
+        platform: platform,
+        region: region
       }).then(async (channel) => {
         try {
           if (newState.member?.voice.channel) {
@@ -49,24 +62,25 @@ const voiceStateUpdateHandler = async (
           }
           return channel;
         } catch (error) {
-          await archiveTempChannel({channel: channel})
+          await tempChannelArchive({channel: channel})
           await VoiceChannelSchema.updateOne({ channelId: channel.id }, { archivedAt: new Date() });
         }
       });
 
       if (createdChannel) {
-        if (createdChannel?.members?.size < 1) {
-          await archiveTempChannel({channel: createdChannel})
+        if (createdChannel.members?.size < 1) {
+          await tempChannelArchive({channel: createdChannel})
           await VoiceChannelSchema.updateOne({ channelId: createdChannel.id }, { archivedAt: new Date() });
         } else {
-          createdChannel?.send({
-            embeds: [await ChannelSettingsEmbed()],
-            components: await ChannelSettingsButtons()
-          })
+          createdChannel.send({
+            embeds: [ChannelSettingsEmbed()],
+            components: ChannelSettingsButtons()
+          }).catch(()=> console.log("The channel settings message could not be sent"))
+
+          createdChannel.setUserLimit(5).catch(()=> console.log("The user limit could not be updated"))
         }
       }
     }
-
     const { guildRecord, voiceChannelRecord, profileRecord } = await fetchDatabaseRecords(newState);
     new VoiceChannelHistorySchema({
       guild: guildRecord?._id,
@@ -84,14 +98,19 @@ const voiceStateUpdateHandler = async (
 
   if (action === "move") {
     if (!isProtected && !memberCount) {
-      await archiveTempChannel({ channel: oldState.channel });
+      await tempChannelArchive({ channel: oldState.channel });
     }
 
     if (isEntry) {
-      const createdChannel = await createTempChannel({
+      const { roleRecord } = await fetchDatabaseRecords(newState);
+      const platform = roleRecord?.find(role => role.type === "platform")?.abbreviation?.toUpperCase()
+      const region = roleRecord?.find(role => role.type === "region")?.abbreviation?.toUpperCase()
+      const createdChannel = await tempChannelCreate({
         guild: newState.guild,
         parentId: newState.channel?.parentId as string,
         member: newState.member as GuildMember,
+        platform: platform,
+        region: region
       }).then(async (channel) => {
         try {
           if (newState.member?.voice.channel) {
@@ -99,20 +118,22 @@ const voiceStateUpdateHandler = async (
           }
           return channel;
         } catch (error) {
-          await archiveTempChannel({channel: channel})
+          await tempChannelArchive({channel: channel})
           await VoiceChannelSchema.updateOne({ channelId: channel.id }, { archivedAt: new Date() });
         }
       });
 
       if (createdChannel) {
         if (createdChannel?.members?.size < 1) {
-          await archiveTempChannel({channel: createdChannel})
+          await tempChannelArchive({channel: createdChannel})
           await VoiceChannelSchema.updateOne({ channelId: createdChannel.id }, { archivedAt: new Date() });
         } else {
           createdChannel?.send({
-            embeds: [await ChannelSettingsEmbed()],
-            components: await ChannelSettingsButtons()
-          })
+            embeds: [ChannelSettingsEmbed()],
+            components: ChannelSettingsButtons()
+          }).catch((reason)=> console.log("The channel settings message could not be sent", reason))
+
+          createdChannel?.setUserLimit(5).catch((reason)=> console.log("The user limit could not be updated", reason))
         }
       }
     }
@@ -135,7 +156,7 @@ const voiceStateUpdateHandler = async (
   }
 
   if (action === "disconnect" && !memberCount) {
-    !isProtected && (await archiveTempChannel({ channel: oldState.channel }));
+    !isProtected && (await tempChannelArchive({ channel: oldState.channel }));
     const { guildRecord, profileRecord } = await fetchDatabaseRecords(oldState);
     const voiceChannelRecord = await VoiceChannelSchema.findOne({
       channelId: oldState.channelId as string,

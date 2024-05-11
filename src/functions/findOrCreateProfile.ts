@@ -62,7 +62,7 @@ export async function findOrCreateProfile(profile: IProfile | GuildMember) {
       new: true,
       upsert: true,
     }
-  ).populate("settings.platform settings.region");
+  )?.populate(["settings.platform", "settings.region"]);
 
   return updatedProfile;
 }

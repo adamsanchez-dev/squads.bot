@@ -33,6 +33,7 @@ export async function sanitizeMemberRoles ({
       }
     }
 
+    console.log(roleType.profileRole, member.roles.cache)
     if (roleType.profileRole && !member.roles.cache.has(roleType.profileRole)) {
       let role = guild.roles.cache.get(roleType.profileRole);
       if (role) {

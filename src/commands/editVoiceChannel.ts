@@ -8,18 +8,18 @@ import {
 
 import GuildSchema from "models/GuildSchema";
 import VoiceChannelSchema from "models/VoiceChannelSchema";
-import { Types } from "mongoose";
+import { Schema } from "mongoose";
 
 async function updateData(
   entry: boolean,
-  guilId: Types.ObjectId,
-  voiceChanRecId: Types.ObjectId,
+  guildRecordId: Schema.Types.ObjectId,
+  voiceChannelRecordId: Schema.Types.ObjectId,
 ) {
   await GuildSchema.findOneAndUpdate(
-    { _id: guilId },
+    { _id: guildRecordId },
     {
-      $addToSet: { protectedVoiceChannels: voiceChanRecId },
-      ...(entry && { entryChannel: voiceChanRecId }),
+      $addToSet: { protectedVoiceChannels: voiceChannelRecordId },
+      ...(entry && { entryChannel: voiceChannelRecordId }),
     },
   );
 }
@@ -62,7 +62,7 @@ export default {
 
       const guildRecord = await GuildSchema.findOne({
         guildId: interaction.guild?.id,
-      });
+      }).populate(["entryChannel"])
 
       if (!guildRecord) {
         console.log("Guild not found.");
@@ -123,8 +123,7 @@ export default {
           ...(isTemporary
             ? { $pull: { protectedVoiceChannels: voiceChannelRecord._id } }
             : await updateData(false, guildRecord._id, voiceChannelRecord._id)),
-          ...(guildRecord.entryChannel?.toString() ===
-            voiceChannelRecord._id.toString() && { entryChannel: null }),
+          ...(guildRecord.entryChannel?.channelId === channelOption?.id && { entryChannel: null }),
         },
         { new: true, upsert: true },
       );

@@ -1,9 +1,14 @@
-import { Document, ObjectId } from "mongoose";
+import { Document, Schema } from 'mongoose';
+
+interface INameHistory {
+  name: string;
+  profile: Schema.Types.ObjectId;
+  timestamp: Date;
+}
 
 export interface IVoiceChannel extends Document {
-  guild: ObjectId;
+  guild: Schema.Types.ObjectId;
   channelId: string;
-  archivedAt?: Date;
-  createdAt?: Date;
-  updatedAt?: Date;
+  nameHistory: INameHistory[];
+  archivedAt: Date;
 }

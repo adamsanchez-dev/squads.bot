@@ -1,4 +1,5 @@
-import { ProfileSettings } from "interfaces/IProfile";
+import { IProfileSettings } from "interfaces/IProfile";
+import { IRole } from 'interfaces/IRole'
 import ProfileSchema from "models/ProfileSchema";
 
 export const updateProfileSettings = async ({
@@ -6,15 +7,15 @@ export const updateProfileSettings = async ({
   settings,
 }: {
   profileId: string;
-  settings?: ProfileSettings;
+  settings?: IProfileSettings;
 }) => {
-  const profile = await ProfileSchema.findOne({ profileId: profileId });
+  const profileRecord = await ProfileSchema.findOne({ profileId: profileId });
 
-  if (!profile) {
+  if (!profileRecord) {
     throw new Error("Profile not found");
   }
 
-  const updates: Record<string, any> = {};
+  const updates: Record<string, IRole> = {};
 
   if (settings?.platform) {
     updates["settings.platform"] = settings.platform;

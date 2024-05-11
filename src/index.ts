@@ -1,5 +1,5 @@
 import connectDB from 'db'
-import { CommandHandler, EventHandler } from 'handlers/DiscordHandler'
+import { CommandHandler, EventHandler } from 'handlers/handlers'
 import { Client, GatewayIntentBits } from 'discord.js'
 import "dotenv/config"
 import { EventEmitter } from 'node:events'

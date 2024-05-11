@@ -1,17 +1,28 @@
-import { Document } from "mongoose";
+import { IRole } from 'interfaces/IRole'
 
-export type ProfileSettings = {
-  platform: string;
-  region: string;
-};
+export interface IProfileSettings {
+  platform?: IRole;
+  region?: IRole;
+}
+
+interface INameHistory {
+  name: string;
+  timestamp: Date;
+}
+
+interface IVoiceChannelTime {
+  time: number;
+  timestamp: Date;
+}
 
 export interface IProfile extends Document {
   profileId: string;
   displayName: string;
   username: string;
-  avatar: string;
+  avatar?: string;
   bot: boolean;
-  settings: ProfileSettings;
-  createdAt?: Date;
-  updatedAt?: Date;
+  settings: IProfileSettings;
+  displayNameHistory: INameHistory[];
+  usernameHistory: INameHistory[];
+  voiceChannelTime: IVoiceChannelTime;
 }

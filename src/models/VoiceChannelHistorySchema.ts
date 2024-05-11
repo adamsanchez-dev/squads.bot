@@ -1,6 +1,7 @@
+import { IVoiceChannelHistoric } from "interfaces/IVoiceChannelHistoric";
 import mongoose from "mongoose";
 
-const VoiceChannelHistorySchema = new mongoose.Schema(
+const VoiceChannelHistorySchema = new mongoose.Schema<IVoiceChannelHistoric>(
   {
     guild: {
       type: mongoose.Schema.Types.ObjectId,
@@ -34,7 +35,7 @@ const VoiceChannelHistorySchema = new mongoose.Schema(
   },
 );
 
-export default mongoose.model(
+export default mongoose.model<IVoiceChannelHistoric>(
   "VoiceChannelHistoric",
   VoiceChannelHistorySchema,
 );

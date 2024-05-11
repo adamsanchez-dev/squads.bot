@@ -2,6 +2,8 @@ import { SlashCommandBuilder } from "@discordjs/builders";
 import { CommandInteraction, Events, PermissionsBitField } from "discord.js";
 import { findOrCreateProfile } from "functions/findOrCreateProfile";
 import { updateProfileSettings } from "functions/updateProfileSettings";
+import GuildSchema from 'models/GuildSchema'
+import RoleSchema from 'models/RoleSchema'
 
 async function handleError(
   interaction: CommandInteraction,
@@ -17,44 +19,74 @@ async function handleError(
   }
 }
 
+async function GetPlatformRoleRecord() {
+ const platformRoleRecord = await RoleSchema.find({
+    type: "platform"
+  })
+
+  const roles: { name: string; value: string; }[] = []
+
+  platformRoleRecord.map(role => {
+    roles.push({
+      name: role.name,
+      value: role.abbreviation,
+    })
+  })
+
+  return roles
+}
+
+async function GetRegionRoleRecord() {
+  const regionRoleRecord = await RoleSchema.find({
+    type: "region"
+  })
+
+  const roles: { name: string; value: string; }[] = []
+
+  regionRoleRecord.map(role => {
+    roles.push({
+      name: role.name,
+      value: role.abbreviation,
+    })
+  })
+
+  return roles
+}
+
 export default {
   name: Events.InteractionCreate,
-  data: new SlashCommandBuilder()
+  data: (async () => {
+    const platformRoles = await GetPlatformRoleRecord();
+    const regionRoles = await GetRegionRoleRecord();
+    return new SlashCommandBuilder()
     .setName("editar-miembro")
     .setDefaultMemberPermissions(PermissionsBitField.Flags.Administrator)
     .setDescription("Editar ajustes de un miembro")
-    .addUserOption((option) =>
-      option
-        .setName("miembro")
-        .setDescription("Miembro a editar")
-        .setRequired(true),
-    )
-    .addStringOption((option) =>
-      option
-        .setName("avanzado")
-        .setDescription("Ajustes avanzados")
-        .addChoices({ name: "Sincronizar", value: "sync" }),
-    )
-    .addStringOption((option) =>
-      option
-        .setName("plataforma")
-        .setDescription("Plataforma del miembro")
-        .addChoices(
-          { name: "Uplay", value: "uplay" },
-          { name: "PlayStation", value: "psn" },
-          { name: "Xbox", value: "xbl" },
-        ),
-    )
-    .addStringOption((option) =>
-      option
-        .setName("región")
-        .setDescription("Región del miembro")
-        .addChoices(
-          { name: "Europa", value: "eu" },
-          { name: "Latino América", value: "latam" },
-          { name: "Norte América", value: "na" },
-        ),
-    ),
+    .addUserOption((option) => {
+      return option
+      .setName("miembro")
+      .setDescription("Miembro a editar")
+      .setRequired(true);
+    })
+    .addStringOption((option) => {
+      return option
+      .setName("avanzado")
+      .setDescription("Ajustes avanzados")
+      .addChoices({ name: "Sincronizar", value: "sync" });
+    })
+    .addStringOption((option) => {
+      return option
+      .setName("plataforma")
+      .setDescription("Plataforma del miembro")
+      .addChoices(...platformRoles);
+    })
+    .addStringOption((option) => {
+      return option
+      .setName("región")
+      .setDescription("Región del miembro")
+      .addChoices(...regionRoles);
+    })
+  })(),
   async run(interaction: CommandInteraction) {
     const guildUser = interaction.options.get("miembro")?.user;
     if (!guildUser) {
@@ -67,9 +99,13 @@ export default {
 
     const memberAdvancedSettings = interaction.options.get("avanzado")?.value;
     if (!memberAdvancedSettings && guildMember) {
+      const guildRecord = await GuildSchema.findOne({
+        guildId: interaction.guild?.id,
+      })?.populate(["platformRoles", "regionRoles"])
+
       const memberSettings = {
-        platform: interaction.options.get("plataforma")?.value as string,
-        region: interaction.options.get("región")?.value as string,
+        platform: guildRecord?.platformRoles?.find(role => role.abbreviation === interaction.options.get("plataforma")?.value),
+        region: guildRecord?.regionRoles?.find(role => role.abbreviation === interaction.options.get("región")?.value),
       };
 
       try {

@@ -1,6 +1,7 @@
+import { IGuild } from "interfaces/IGuild";
 import mongoose from "mongoose";
 
-const GuildSchema = new mongoose.Schema(
+const GuildSchema = new mongoose.Schema<IGuild>(
   {
     guildId: {
       type: String,
@@ -44,6 +45,12 @@ const GuildSchema = new mongoose.Schema(
         ref: "Role",
       },
     ],
+    alertRoles: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Role",
+      },
+    ],
     alertsChannel: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "TextChannel",
@@ -64,4 +71,4 @@ const GuildSchema = new mongoose.Schema(
   },
 );
 
-export default mongoose.model("Guild", GuildSchema);
+export default mongoose.model<IGuild>("Guild", GuildSchema);

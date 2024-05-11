@@ -1,0 +1,1 @@
+export type DiscordTimestampFormat = 'R' | 'D' | 'd' | 'T' | 't' | 'F' | 'f';

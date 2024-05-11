@@ -1,6 +1,7 @@
-import mongoose from "mongoose";
+import { IProfile } from 'interfaces/IProfile';
+import mongoose from 'mongoose'
 
-const ProfileSchema = new mongoose.Schema(
+const ProfileSchema = new mongoose.Schema<IProfile>(
   {
     profileId: {
       type: String,
@@ -23,16 +24,54 @@ const ProfileSchema = new mongoose.Schema(
     },
     settings: {
       platform: {
-        type: String,
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Role"
       },
       region: {
-        type: String,
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Role"
       },
     },
+    displayNameHistory: [
+      {
+        name: {
+          type: String,
+          required: true,
+        },
+        _id: false,
+        timestamp: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+    usernameHistory: [
+      {
+        name: {
+          type: String,
+          required: true,
+        },
+        _id: false,
+        timestamp: {
+          type: Date,
+          default: Date.now,
+        },
+      },
+    ],
+    voiceChannelTime: {
+      time: {
+        type: Number,
+        default: 0
+      },
+      timestamp: {
+        type: Date,
+        default: Date.now
+      },
+    }
   },
   {
     timestamps: { createdAt: "createdAt", updatedAt: "updatedAt" },
   },
 );
 
-export default mongoose.model("Profile", ProfileSchema);
+export default mongoose.model<IProfile>("Profile", ProfileSchema);

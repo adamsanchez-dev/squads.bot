@@ -1,11 +1,14 @@
 import { Events, GuildMember, Role } from "discord.js";
+import { findOrCreateProfile } from 'functions/findOrCreateProfile'
+import { updateProfileSettings } from 'functions/updateProfileSettings'
+import { IProfile } from 'interfaces/IProfile'
 import { differenceWith, isEqual } from "lodash";
 import GuildSchema from "models/GuildSchema";
-import RoleSchema from "models/RoleSchema";
+import ProfileSchema from 'models/ProfileSchema'
 
 type keyType = "nickname" | "roles";
 
-function getProperty(member: GuildMember, key: keyType): any {
+function getProperty(member: GuildMember, key: keyType) {
   if (key === "nickname") {
     return member.nickname;
   } else if (key === "roles") {
@@ -27,10 +30,20 @@ const memberUpdateHandler = async (
       changes[key] = { before: oldProperty, after: newProperty };
     }
   }
-  if (changes.roles && newMember.roles.cache.size > 1) {
+
+  if (changes.roles) {
     const guildRecord = await GuildSchema.findOne({
       guildId: newMember.guild.id,
-    });
+    }).populate(["platformRoles", "regionRoles"])
+
+    const profileRecord = await ProfileSchema.findOne({
+      profileId: newMember.user.id,
+    }).populate(["settings.platform", "settings.region"])
+
+    if (!profileRecord) {
+      throw new Error("Profile not found");
+    }
+
     if (!guildRecord) {
       throw new Error("Guild not found");
     }
@@ -43,45 +56,84 @@ const memberUpdateHandler = async (
     const regionRoles = guildRecord?.regionRoles;
     let extraPlatformRoles: Role[] = [];
     for (let role of newMember.roles.cache.values()) {
-      const roleRecord = await RoleSchema.findOne({
-        roleId: role.id,
-      });
-      if (!roleRecord) {
-        continue;
-      }
       if (
-        platformRoles.includes(roleRecord._id) &&
+        platformRoles.some(element => element.roleId === role.id) &&
         !addedRoles.includes(role.id)
       ) {
         extraPlatformRoles.push(role);
       }
     }
     for (let role of addedRoles) {
-      const roleRecord = await RoleSchema.findOne({ roleId: role });
-      if (roleRecord) {
-        const isPlatformRole = platformRoles.includes(roleRecord._id);
-        const isRegionRole = regionRoles?.includes(roleRecord._id);
-        if (isPlatformRole || isRegionRole) {
-          if (isPlatformRole) {
-            await newMember.roles.remove(extraPlatformRoles);
-          }
-          if (isRegionRole) {
-            let extraRegionRoles: Role[] = [];
-            for (let r of newMember.roles.cache.values()) {
-              const rr = await RoleSchema.findOne({ roleId: r.id });
-              if (
-                rr &&
-                regionRoles.includes(rr._id) &&
-                !addedRoles.includes(r.id)
-              ) {
-                extraRegionRoles.push(r);
-              }
+      const isPlatformRole = platformRoles.some(element => element.roleId === role);
+      const isRegionRole = regionRoles.some(element => element.roleId === role);
+      if (isPlatformRole || isRegionRole) {
+        if (isPlatformRole) {
+          await newMember.roles.remove(extraPlatformRoles);
+          await updateProfileSettings({
+            profileId: newMember.user.id,
+            settings: { platform: platformRoles.find(element => element.roleId === role)?._id }
+          });
+        }
+        if (isRegionRole) {
+          let extraRegionRoles: Role[] = [];
+          for (let r of newMember.roles.cache.values()) {
+            const regionRole = regionRoles.find(element => element.roleId === r.id);
+            if (
+              regionRole &&
+              regionRoles.some(element => element.roleId === r.id) &&
+              !addedRoles.includes(r.id)
+            ) {
+              extraRegionRoles.push(r);
             }
-            await newMember.roles.remove(extraRegionRoles);
+          }
+          await newMember.roles.remove(extraRegionRoles);
+          await updateProfileSettings({
+            profileId: newMember.id,
+            settings: { region: regionRoles.find(element => element.roleId === role)?._id }
+          });
+        }
+      }
+    }
+
+    const removedRoles = differenceWith(
+      changes.roles.before,
+      changes.roles.after,
+      isEqual,
+    );
+
+    for (let role of removedRoles) {
+      const isPlatformRole = platformRoles.some(element => element.roleId === role);
+      const isRegionRole = regionRoles.some(element => element.roleId === role);
+      let platformRolesList: Role[] = [];
+      let regionRolesList: Role[] = [];
+
+      if(isPlatformRole || isRegionRole){
+        for(let r of newMember.roles.cache.values()){
+          if(isPlatformRole && platformRoles.some(element => element.roleId === r.id)){
+            platformRolesList.push(r)
+          }
+
+          if(isRegionRole && regionRoles.some(element => element.roleId === r.id)){
+            regionRolesList.push(r)
+          }
+        }
+
+        if(isPlatformRole && platformRolesList.length === 0){
+          if (profileRecord.settings?.platform?.roleId === role) {
+            await newMember.roles.add(role)
+          }
+        }
+        if(isRegionRole && regionRolesList.length === 0){
+          if (profileRecord.settings?.region?.roleId === role) {
+            await newMember.roles.add(role)
           }
         }
       }
     }
+  }
+
+  if (changes.nickname) {
+    await findOrCreateProfile(newMember as unknown as IProfile);
   }
 };
 export default {

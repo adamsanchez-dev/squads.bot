@@ -4,30 +4,27 @@ import {
   CommandInteraction,
   Events,
   PermissionsBitField,
-} from "discord.js";
+} from 'discord.js'
+import { IGuild } from 'interfaces/IGuild'
+import { ITextChannel } from 'interfaces/ITextChannel'
 import GuildSchema from "models/GuildSchema";
 import TextChannelSchema from "models/TextChannelSchema";
 
 async function updateDataType(
-  guildRecord: any,
-  textChannelRecord: any,
-  interaction: any,
-  actionChannelType: string,
+  guildRecord: IGuild,
+  textChannelRecord: ITextChannel,
+  interaction: CommandInteraction,
+  actionChannelType: "timeoutNotificationsChannel" | "banNotificationsChannel" | "alertsChannel",
   actionType: string,
 ) {
-  const updateData: any = {
+  const updateData = {
     $pull: {
-      protectedTextChannels: guildRecord[actionChannelType],
+      protectedTextChannels: guildRecord?.[actionChannelType],
     },
     [actionChannelType]: textChannelRecord._id,
-    ...(guildRecord?.alertsChannel?.toString() ===
-      textChannelRecord._id.toString() && { alertsChannel: null }),
-    ...(guildRecord?.banNotificationsChannel?.toString() ===
-      textChannelRecord._id.toString() && { banNotificationsChannel: null }),
-    ...(guildRecord?.timeoutNotificationsChannel?.toString() ===
-      textChannelRecord._id.toString() && {
-      timeoutNotificationsChannel: null,
-    }),
+    ...(guildRecord?.alertsChannel?.channelId === textChannelRecord?.channelId && { alertsChannel: null }),
+    ...(guildRecord?.banNotificationsChannel?.channelId === textChannelRecord?.channelId && { banNotificationsChannel: null }),
+    ...(guildRecord?.timeoutNotificationsChannel?.channelId === textChannelRecord?.channelId && { timeoutNotificationsChannel: null }),
   };
 
   await GuildSchema.findOneAndUpdate({ _id: guildRecord._id }, updateData, {
@@ -91,7 +88,7 @@ export default {
 
       const guildRecord = await GuildSchema.findOne({
         guildId: interaction.guild?.id,
-      });
+      }).populate(["entryChannel", "alertsChannel", "banNotificationsChannel", "timeoutNotificationsChannel"])
 
       if (!guildRecord) {
         console.log("Guild not found.");
@@ -130,20 +127,13 @@ export default {
       }
 
       if (isNeutral) {
-        const updateData: any = {
+        const updateData = {
           $pull: {
             protectedTextChannels: textChannelRecord._id,
           },
-          ...(guildRecord?.alertsChannel?.toString() ===
-            textChannelRecord._id.toString() && { alertsChannel: null }),
-          ...(guildRecord?.banNotificationsChannel?.toString() ===
-            textChannelRecord._id.toString() && {
-            banNotificationsChannel: null,
-          }),
-          ...(guildRecord?.timeoutNotificationsChannel?.toString() ===
-            textChannelRecord._id.toString() && {
-            timeoutNotificationsChannel: null,
-          }),
+          ...(guildRecord?.alertsChannel?.channelId === channelOption?.id && { alertsChannel: null }),
+          ...(guildRecord?.banNotificationsChannel?.channelId  === channelOption?.id && { banNotificationsChannel: null }),
+          ...(guildRecord?.timeoutNotificationsChannel?.channelId === channelOption?.id && { timeoutNotificationsChannel: null }),
         };
 
         await GuildSchema.findOneAndUpdate(

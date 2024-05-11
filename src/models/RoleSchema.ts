@@ -1,6 +1,7 @@
+import { IRole } from "interfaces/IRole";
 import mongoose from "mongoose";
 
-const RoleSchema = new mongoose.Schema(
+const RoleSchema = new mongoose.Schema<IRole>(
   {
     guild: {
       type: mongoose.Schema.Types.ObjectId,
@@ -15,6 +16,10 @@ const RoleSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    abbreviation: {
+      type: String,
+      required: true,
+    },
     type: {
       type: String,
       required: true,
@@ -25,4 +30,4 @@ const RoleSchema = new mongoose.Schema(
   },
 );
 
-export default mongoose.model("Role", RoleSchema);
+export default mongoose.model<IRole>("Role", RoleSchema);

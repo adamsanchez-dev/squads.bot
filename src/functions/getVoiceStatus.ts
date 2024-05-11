@@ -1,7 +1,7 @@
 import { VoiceState } from "discord.js";
 import GuildSchema from "models/GuildSchema";
 import VoiceChannelSchema from "models/VoiceChannelSchema";
-import { Types } from "mongoose";
+import { Schema, Types } from 'mongoose'
 
 export const getVoiceStatus = async ({
   oldState,
@@ -21,14 +21,9 @@ export const getVoiceStatus = async ({
   if (newChannel && !oldChannel) {
     const guildRecord = await GuildSchema.findOne({
       guildId: newChannel?.guild.id as string,
-    });
-    const voiceChannelRecord = await VoiceChannelSchema.findOne({
-      channelId: newChannel.id as string,
-    });
+    }).populate(["protectedVoiceChannels"])
 
-    const isEntry =
-      guildRecord?.entryChannel?.toString() ===
-      voiceChannelRecord?._id?.toString();
+    const isEntry = guildRecord?.protectedVoiceChannels.some(channel => channel.channelId === newChannel.id);
 
     const memberCount = newChannel.members.size;
     return {
@@ -40,21 +35,10 @@ export const getVoiceStatus = async ({
   if (newChannel && oldChannel && newChannelId !== oldChannelId) {
     const guildRecord = await GuildSchema.findOne({
       guildId: oldChannel?.guild.id as string,
-    });
-    const oldVoiceChannelRecord = await VoiceChannelSchema.findOne({
-      channelId: oldChannel.id as string,
-    });
-    const newVoiceChannelRecord = await VoiceChannelSchema.findOne({
-      channelId: newChannel.id as string,
-    });
+    }).populate(['protectedVoiceChannels'])
 
-    const isProtected = guildRecord?.protectedVoiceChannels.includes(
-      oldVoiceChannelRecord?._id as Types.ObjectId,
-    );
-
-    const isEntry =
-      guildRecord?.entryChannel?.toString() ===
-      newVoiceChannelRecord?._id?.toString();
+    const isProtected = guildRecord?.protectedVoiceChannels.some(channel => channel.channelId === oldChannel.id);
+    const isEntry = guildRecord?.protectedVoiceChannels.some(channel => channel.channelId === newChannel.id);
 
     const memberCount = oldChannel.members.size;
     return {
@@ -67,14 +51,9 @@ export const getVoiceStatus = async ({
   if (!newChannel && oldChannel) {
     const guildRecord = await GuildSchema.findOne({
       guildId: oldChannel?.guild.id as string,
-    });
-    const voiceChannelRecord = await VoiceChannelSchema.findOne({
-      channelId: oldChannel.id as string,
-    });
+    }).populate(['protectedVoiceChannels'])
 
-    const isProtected = guildRecord?.protectedVoiceChannels.includes(
-      voiceChannelRecord?._id as Types.ObjectId,
-    );
+    const isProtected = guildRecord?.protectedVoiceChannels.some(channel => channel.channelId === oldChannel.id);
 
     const memberCount = oldChannel.members.size;
     return {

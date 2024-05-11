@@ -19,14 +19,6 @@ export async function sanitizeMemberRoles ({
   ]
 
   for (let roleType of roleTypes) {
-
-    if (roleType.profileRole && !member.roles.cache.has(roleType.profileRole)) {
-      let role = guild.roles.cache.get(roleType.profileRole);
-      if (role) {
-        await member.roles.add(role);
-      }
-    }
-
     let extraRoles : Role[] = [];
 
     for (let role of member.roles.cache.values()) {
@@ -40,5 +32,13 @@ export async function sanitizeMemberRoles ({
         await member.roles.remove(role);
       }
     }
+
+    if (roleType.profileRole && !member.roles.cache.has(roleType.profileRole)) {
+      let role = guild.roles.cache.get(roleType.profileRole);
+      if (role) {
+        await member.roles.add(role);
+      }
+    }
+
   }
 }

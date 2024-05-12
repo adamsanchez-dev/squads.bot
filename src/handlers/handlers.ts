@@ -35,8 +35,8 @@ function processFilesInDirectory(
   handlerAction: (handler: Handler, client: Client) => void,
 ) {
   const filesInDirectory = fs
-    .readdirSync(directoryPath)
-    .filter((file) => file.endsWith(".ts") || file.endsWith(".js"));
+  .readdirSync(directoryPath)
+  .filter((file) => (file.endsWith(".ts") || file.endsWith(".js")) && !file.endsWith(".old"));
   for (const file of filesInDirectory) {
     const filePath = path.join(directoryPath, file);
     loadHandler(filePath, client, handlerAction);

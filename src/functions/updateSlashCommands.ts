@@ -1,5 +1,4 @@
 import createChannel from "commands/createChannel";
-import editGuildMember from "commands/editGuildMember";
 import editRole from "commands/editRole";
 import editTextChannel from "commands/editTextChannel";
 import editVoiceChannel from "commands/editVoiceChannel";
@@ -11,7 +10,6 @@ export const updateSlashCommands = async (client: Client) => {
     editVoiceChannel,
     editTextChannel,
     createChannel,
-    editGuildMember,
     editRole,
     sync,
   ];

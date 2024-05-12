@@ -37,7 +37,7 @@ export default {
         .addChoices(
           { name: "Plataforma", value: "platform" },
           { name: "Región", value: "region" },
-          { name: "Aleras", value: "alert" },
+          { name: "Notificación alertas", value: "alert" },
         )
         .setRequired(true),
     )
@@ -46,7 +46,7 @@ export default {
     .setName("abreviatura")
     .setDescription("Abreviatura de rol")
     .setMinLength(2)
-    .setRequired(true),
+    .setRequired(true)
   ),
   async run(interaction: CommandInteraction) {
     const role = interaction.options.get("rol")?.role;
@@ -63,7 +63,7 @@ export default {
     const abbreviation = (interaction.options.get("abreviatura")?.value as string).toLowerCase();
 
     if (!abbreviation) {
-      return handleError(interaction, "Abreviatura de rol no seleccionada.");
+      return handleError(interaction, "Abreviatura de rol no establecida.");
     }
 
     try {

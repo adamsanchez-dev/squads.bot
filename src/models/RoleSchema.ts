@@ -20,6 +20,9 @@ const RoleSchema = new mongoose.Schema<IRole>(
       type: String,
       required: true,
     },
+    levelHours: {
+      type: Number
+    },
     type: {
       type: String,
       required: true,

@@ -1,5 +1,6 @@
 import createChannel from "commands/createChannel";
 import editRole from "commands/editRole";
+import editActivityRole from "commands/editActivityRole";
 import editTextChannel from "commands/editTextChannel";
 import editVoiceChannel from "commands/editVoiceChannel";
 import sync from "commands/sync";
@@ -11,6 +12,7 @@ export const updateSlashCommands = async (client: Client) => {
     editTextChannel,
     createChannel,
     editRole,
+    editActivityRole,
     sync,
   ];
   try {

@@ -71,6 +71,7 @@ const GuildSchema = new mongoose.Schema<IGuild>(
     },
     memberCount: { type: Number, default: 0 },
     banCount: { type: Number, default: 0 },
+    voiceActivityBoost: { type: Number, default: 1 },
   },
   {
     timestamps: { createdAt: "createdAt", updatedAt: "updatedAt" },

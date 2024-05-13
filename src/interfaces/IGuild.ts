@@ -18,4 +18,5 @@ export interface IGuild extends Document {
   timeoutNotificationsChannel: ITextChannel;
   memberCount: number;
   banCount: number;
+  voiceActivityBoost: number;
 }

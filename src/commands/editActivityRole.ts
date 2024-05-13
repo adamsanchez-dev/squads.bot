@@ -35,7 +35,7 @@ export default {
         .setName("tipo")
         .setDescription("Tipo de rol")
         .addChoices(
-          { name: "Actividad voz", value: "voice-activity-role" }
+          { name: "Actividad voz", value: "voice-activity" }
         )
         .setRequired(true),
     )
@@ -51,7 +51,7 @@ export default {
     .setName("horas")
     .setDescription("Horas requeridas")
     .setRequired(true)
-    .setMinValue(1)
+    .setMinValue(0)
   ),
   async run(interaction: CommandInteraction) {
     const role = interaction.options.get("rol")?.role;
@@ -73,7 +73,7 @@ export default {
 
     const hours = interaction.options.get("horas")?.value
 
-    if (!hours || typeof hours !== "number") {
+    if (typeof hours !== "number") {
       return handleError(interaction, "Horas requeridas de rol no válidas.");
     }
 

@@ -5,7 +5,7 @@ import RoleSchema from "models/RoleSchema";
 export const updateRole = async ({
   role,
   abbreviation,
-  levelHours,
+  levelHours = 0,
   type,
 }: {
   role: Role;
@@ -23,7 +23,7 @@ export const updateRole = async ({
     updates["abbreviation"] = abbreviation;
   }
 
-  if (levelHours) {
+  if (levelHours >= 0) {
     updates["levelHours"] = levelHours;
   }
 
@@ -86,7 +86,7 @@ export const updateRole = async ({
         },
         { new: true, upsert: true }
       );
-    } else if (type === "voice-activity-role") {
+    } else if (type === "voice-activity") {
       await GuildSchema.findOneAndUpdate(
         { guildId: role.guild.id },
         {

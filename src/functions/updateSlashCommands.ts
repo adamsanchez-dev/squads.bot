@@ -3,6 +3,7 @@ import editRole from "commands/editRole";
 import editActivityRole from "commands/editActivityRole";
 import editTextChannel from "commands/editTextChannel";
 import editVoiceChannel from "commands/editVoiceChannel";
+import enableActivityBoost from 'commands/enableActivityBoost'
 import sync from "commands/sync";
 import { Client } from "discord.js";
 
@@ -13,6 +14,7 @@ export const updateSlashCommands = async (client: Client) => {
     createChannel,
     editRole,
     editActivityRole,
+    enableActivityBoost,
     sync,
   ];
   try {

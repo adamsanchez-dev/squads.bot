@@ -5,13 +5,15 @@ import RoleSchema from "models/RoleSchema";
 export const updateRole = async ({
   role,
   abbreviation,
+  levelHours = 0,
   type,
 }: {
   role: Role;
   abbreviation: string;
+  levelHours?: number;
   type: string;
 }) => {
-  const updates: Record<string, string> = {};
+  const updates: Record<string, string | number> = {};
 
   if (type) {
     updates["type"] = type;
@@ -19,6 +21,10 @@ export const updateRole = async ({
 
   if (abbreviation) {
     updates["abbreviation"] = abbreviation;
+  }
+
+  if (levelHours >= 0) {
+    updates["levelHours"] = levelHours;
   }
 
   if (role.name) {
@@ -50,7 +56,7 @@ export const updateRole = async ({
             alertRoles: roleRecord._id,
           },
         },
-        { new: true, upsert: true },
+        { new: true, upsert: true }
       );
     } else if (type === "region") {
       await GuildSchema.findOneAndUpdate(
@@ -64,7 +70,7 @@ export const updateRole = async ({
             alertRoles: roleRecord._id,
           },
         },
-        { new: true, upsert: true },
+        { new: true, upsert: true }
       );
     } else if (type === "alert") {
       await GuildSchema.findOneAndUpdate(
@@ -78,7 +84,22 @@ export const updateRole = async ({
             regionRoles: roleRecord._id
           },
         },
-        { new: true, upsert: true },
+        { new: true, upsert: true }
+      );
+    } else if (type === "voice-activity") {
+      await GuildSchema.findOneAndUpdate(
+        { guildId: role.guild.id },
+        {
+          $addToSet: {
+            voiceActivityRoles: roleRecord._id,
+          },
+          $pull: {
+            platformRoles: roleRecord._id,
+            regionRoles: roleRecord._id,
+            alertRoles: roleRecord._id
+          },
+        },
+        { new: true, upsert: true }
       );
     }
   } catch (err) {

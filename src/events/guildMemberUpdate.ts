@@ -34,7 +34,7 @@ const memberUpdateHandler = async (
   if (changes.roles) {
     const guildRecord = await GuildSchema.findOne({
       guildId: newMember.guild.id,
-    }).populate(["platformRoles", "regionRoles"])
+    }).populate(["platformRoles", "regionRoles", "voiceActivityRoles"])
 
     const profileRecord = await ProfileSchema.findOne({
       profileId: newMember.user.id,
@@ -54,6 +54,7 @@ const memberUpdateHandler = async (
     );
     const platformRoles = guildRecord?.platformRoles;
     const regionRoles = guildRecord?.regionRoles;
+    const voiceRoles = guildRecord?.voiceActivityRoles;
     let extraPlatformRoles: Role[] = [];
     for (let role of newMember.roles.cache.values()) {
       if (
@@ -101,14 +102,20 @@ const memberUpdateHandler = async (
       isEqual,
     );
 
-    for (let role of removedRoles) {
+    for(let role of removedRoles) {
+      const isVoiceRole = voiceRoles.some(element => element.roleId === role);
       const isPlatformRole = platformRoles.some(element => element.roleId === role);
       const isRegionRole = regionRoles.some(element => element.roleId === role);
       let platformRolesList: Role[] = [];
       let regionRolesList: Role[] = [];
+      let voiceRolesList: Role[] = [];
 
-      if(isPlatformRole || isRegionRole){
+      if(isVoiceRole || isPlatformRole || isRegionRole){
         for(let r of newMember.roles.cache.values()){
+          if(isVoiceRole && voiceRoles.some(element => element.roleId === r.id)){
+            voiceRolesList.push(r)
+          }
+
           if(isPlatformRole && platformRoles.some(element => element.roleId === r.id)){
             platformRolesList.push(r)
           }
@@ -118,6 +125,9 @@ const memberUpdateHandler = async (
           }
         }
 
+        if(isVoiceRole && voiceRolesList.length === 0){
+          await newMember.roles.add(role)
+        }
         if(isPlatformRole && platformRolesList.length === 0){
           if (profileRecord.settings?.platform?.roleId === role) {
             await newMember.roles.add(role)

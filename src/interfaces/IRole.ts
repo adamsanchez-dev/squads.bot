@@ -5,5 +5,6 @@ export interface IRole extends Document {
   roleId: string;
   name: string;
   abbreviation: string;
+  levelHours: number;
   type: string;
 }

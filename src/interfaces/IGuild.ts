@@ -11,10 +11,12 @@ export interface IGuild extends Document {
   protectedVoiceChannels: ITextChannel[];
   platformRoles: IRole[];
   regionRoles: IRole[];
+  voiceActivityRoles: IRole[];
   alertRoles: IRole[];
   alertsChannel: ITextChannel;
   banNotificationsChannel: ITextChannel;
   timeoutNotificationsChannel: ITextChannel;
   memberCount: number;
   banCount: number;
+  voiceActivityBoost: number;
 }

@@ -45,6 +45,12 @@ const GuildSchema = new mongoose.Schema<IGuild>(
         ref: "Role",
       },
     ],
+    voiceActivityRoles: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Role",
+      },
+    ],
     alertRoles: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -65,6 +71,7 @@ const GuildSchema = new mongoose.Schema<IGuild>(
     },
     memberCount: { type: Number, default: 0 },
     banCount: { type: Number, default: 0 },
+    voiceActivityBoost: { type: Number, default: 1 },
   },
   {
     timestamps: { createdAt: "createdAt", updatedAt: "updatedAt" },

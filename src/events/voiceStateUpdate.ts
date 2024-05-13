@@ -186,7 +186,7 @@ const voiceStateUpdateHandler = async (
     await ProfileSchema.findOneAndUpdate({
       profileId: oldState?.member?.id,
     }, {
-      $inc: { "voiceChannelTime.time": timeSpent },
+      $inc: { "voiceChannelTime.time": timeSpent * (guildRecord?.voiceActivityBoost || 1)},
       $set: { "voiceChannelTime.timestamp": null },
     });
   }

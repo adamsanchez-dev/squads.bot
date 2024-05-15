@@ -43,7 +43,7 @@ export async function sanitizeMemberRoles ({
 
   }
 
-  const profileVoiceActivityHours = (profileRecord?.voiceChannelTime?.time || 0) / (1000 * 60 * 60);
+  const profileVoiceActivityHours = (Number(profileRecord?.voiceChannelTime?.time) || 0) / (1000 * 60 * 60);
 
   let sortedRoles = guildRecord?.voiceActivityRoles?.sort((a, b) => b.levelHours - a.levelHours) ?? [];
 

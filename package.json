@@ -18,6 +18,7 @@
     "dotenv": "^16.4.5",
     "lodash": "^4.17.21",
     "mongoose": "^8.3.1",
+    "mongoose-double": "^0.0.1",
     "tsconfig-paths": "^4.2.0"
   },
   "devDependencies": {

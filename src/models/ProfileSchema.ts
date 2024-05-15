@@ -60,7 +60,7 @@ const ProfileSchema = new mongoose.Schema<IProfile>(
     ],
     voiceChannelTime: {
       time: {
-        type: Number,
+        type: mongoose.Schema.Types.BigInt,
         default: 0
       },
       timestamp: {

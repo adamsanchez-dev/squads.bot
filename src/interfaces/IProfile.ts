@@ -11,7 +11,7 @@ interface INameHistory {
 }
 
 interface IVoiceChannelTime {
-  time: number;
+  time: bigint;
   timestamp: Date;
 }
 

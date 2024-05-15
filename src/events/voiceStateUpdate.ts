@@ -191,7 +191,7 @@ const voiceStateUpdateHandler = async (
       profileId: oldState?.member?.id,
     }, {
       $inc: { "voiceChannelTime.time": timeSpent * (guildRecord?.voiceActivityBoost || 1)},
-      $set: { "voiceChannelTime.timestamp": null },
+      $set: { "voiceChannelTime.timestamp": false },
     });
   }
 };

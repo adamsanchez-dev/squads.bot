@@ -98,6 +98,10 @@ const voiceStateUpdateHandler = async (
   }
 
   if (action === "move") {
+    sanitizeMemberRoles({
+      member: newState.member as GuildMember,
+      guild: newState.guild,
+    })
     if (!isProtected && !memberCount) {
       await tempChannelArchive({ channel: oldState.channel });
     }

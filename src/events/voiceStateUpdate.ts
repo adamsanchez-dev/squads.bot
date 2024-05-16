@@ -170,8 +170,8 @@ const voiceStateUpdateHandler = async (
       guild: oldState.guild,
     })
 
-    if (!memberCount)  {
-      !isProtected && (await tempChannelArchive({ channel: oldState.channel }));
+    if (!isProtected && !memberCount)  {
+       await tempChannelArchive({ channel: oldState.channel });
     }
     const { guildRecord, profileRecord, voiceChannelRecord } = await fetchDatabaseRecords(oldState);
 

@@ -164,16 +164,16 @@ const voiceStateUpdateHandler = async (
     }).save();
   }
 
-  if (action === "disconnect" && !memberCount) {
+  if (action === "disconnect") {
     sanitizeMemberRoles({
       member: oldState.member as GuildMember,
       guild: oldState.guild,
     })
-    !isProtected && (await tempChannelArchive({ channel: oldState.channel }));
-    const { guildRecord, profileRecord } = await fetchDatabaseRecords(oldState);
-    const voiceChannelRecord = await VoiceChannelSchema.findOne({
-      channelId: oldState.channelId as string,
-    });
+
+    if (!memberCount)  {
+      !isProtected && (await tempChannelArchive({ channel: oldState.channel }));
+    }
+    const { guildRecord, profileRecord, voiceChannelRecord } = await fetchDatabaseRecords(oldState);
 
     new VoiceChannelHistorySchema({
       guild: guildRecord?._id,
@@ -182,16 +182,15 @@ const voiceStateUpdateHandler = async (
       type: "disconnect",
     }).save();
 
-
     let timeSpent = 0;
     if (profileRecord && profileRecord.voiceChannelTime && profileRecord.voiceChannelTime.timestamp) {
-      timeSpent = Date.now() - profileRecord.voiceChannelTime.timestamp.getTime();
+      timeSpent = (Date.now() - profileRecord.voiceChannelTime.timestamp.getTime()) * (guildRecord?.voiceActivityBoost || 1)
     }
     await ProfileSchema.findOneAndUpdate({
       profileId: oldState?.member?.id,
     }, {
-      $inc: { "voiceChannelTime.time": timeSpent * (guildRecord?.voiceActivityBoost || 1)},
-      $set: { "voiceChannelTime.timestamp": false },
+      $inc: { "voiceChannelTime.time": timeSpent},
+      $set: { "voiceChannelTime.timestamp": null  },
     });
   }
 };

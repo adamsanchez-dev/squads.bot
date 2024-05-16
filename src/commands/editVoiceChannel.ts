@@ -103,7 +103,7 @@ export default {
       if (channelType === "entry") {
         await GuildSchema.findOneAndUpdate(
           { _id: guildRecord._id },
-          { $pull: { protectedVoiceChannels: guildRecord.entryChannel } },
+          { $pull: { protectedVoiceChannels: guildRecord?.entryChannel } },
         );
 
         await updateData(true, guildRecord._id, voiceChannelRecord._id);

@@ -1,4 +1,6 @@
+import dayjs from 'dayjs'
 import { ButtonInteraction, ModalSubmitInteraction, TextChannel } from 'discord.js'
+import timestamp from 'functions/timestamp'
 import { IProfile } from 'interfaces/IProfile'
 import { IVoiceChannel } from 'interfaces/IVoiceChannel'
 import AlertHistoricSchema from 'models/AlertHistoricSchema'
@@ -104,8 +106,28 @@ export const handleAlert = async ({
     }
     if ('showModal' in interaction) {
       if (interaction.customId === "open-alert") {
-        const modal = OpenAlertModal()
-        interaction.showModal(modal);
+
+        const voiceChannelRecord = await VoiceChannelSchema.findOne({
+          channelId: interaction?.channelId as string,
+        })
+
+        let tenMinutesAgo = dayjs().subtract(10, "minutes").toDate();
+        const alertRecord = await AlertHistoricSchema.findOne({
+          channel: voiceChannelRecord?._id,
+          createdAt: { $gt : tenMinutesAgo }
+        })
+
+        if (alertRecord) {
+          let tenMinutesLater = dayjs(alertRecord?.createdAt).add(10, "minutes").toDate();
+
+          interaction.reply({
+            content: `>>> Se ha creado una alerta hace poco desde este canal, podrás abrir otra alerta ${timestamp({date: tenMinutesLater, format: "relative_time"}).discord_timestamp}`,
+            ephemeral: true
+          })
+        } else {
+          const modal = OpenAlertModal()
+          interaction.showModal(modal);
+        }
       }
       if (interaction.customId === "archive-alert") {
         const modal = ArchiveAlertModal()

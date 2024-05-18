@@ -13,4 +13,5 @@ export interface IAlertHistoric extends Document {
   resolution: string;
   archivedAt: Date;
   assignedAt: Date;
+  createdAt: Date;
 }

@@ -1,10 +1,14 @@
 import { ButtonStyle } from 'discord.js'
 import { ButtonRows } from 'ui/buttons/ButtonRows'
 
-export function AlertButtons() {
+export function AlertButtons({
+  isAssigned = false,
+} : {
+  isAssigned?: boolean
+}) {
   return ButtonRows({
     buttons: [
-      {customId: "delete-alert", emoji: "<:trash:1238818176398131271>", style: ButtonStyle.Danger},
+      isAssigned ? {customId: "archive-alert", emoji: "<:upload:1241123826813763675>", style: ButtonStyle.Primary} : {customId: "assign-alert", emoji: "<:add:1241109910553624697>", style: ButtonStyle.Primary},
     ]
   })
 }

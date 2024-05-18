@@ -7,7 +7,7 @@ import { getVoiceStatus } from "functions/getVoiceStatus";
 import { IProfile } from "interfaces/IProfile";
 import GuildSchema from "models/GuildSchema";
 import ProfileSchema from 'models/ProfileSchema'
-import VoiceChannelHistorySchema from "models/VoiceChannelHistorySchema";
+import VoiceChannelHistorySchema from "models/VoiceChannelHistoricSchema";
 import VoiceChannelSchema from "models/VoiceChannelSchema";
 import { ChannelSettingsButtons } from 'ui/buttons/ChannelSettingsButtons'
 import { ChannelSettingsEmbed } from 'ui/embeds/ChannelSettingsEmbed'
@@ -79,6 +79,10 @@ const voiceStateUpdateHandler = async (
           }).catch(()=> console.log("The channel settings message could not be sent"))
 
           createdChannel.setUserLimit(5).catch(()=> console.log("The user limit could not be updated"))
+
+          const voiceChannelRecord = await VoiceChannelSchema.updateOne({ channelId: createdChannel.id, archivedAt: { $exists: false }}, {
+            creator: profileRecord?._id
+          });
         }
       }
     }
@@ -143,6 +147,12 @@ const voiceStateUpdateHandler = async (
           }).catch(()=> console.log("The channel settings message could not be sent"))
 
           createdChannel.setUserLimit(5).catch(()=> console.log("The user limit could not be updated"))
+
+         const voiceChannelRecord = await VoiceChannelSchema.updateOne({ channelId: createdChannel.id, archivedAt: { $exists: false }}, {
+            creator: profileRecord?._id
+          });
+
+          console.log(voiceChannelRecord)
         }
       }
     }

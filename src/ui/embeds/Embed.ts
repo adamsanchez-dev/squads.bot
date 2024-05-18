@@ -11,12 +11,12 @@ export function Embed ({
   title?: string;
   description?: string;
   image?: string;
-  fields: { name: string; value: string, inline?: boolean }[];
+  fields?: { name: string; value: string, inline?: boolean }[];
 }) {
   const embed = new EmbedBuilder()
   .setColor(color)
 
-  .addFields(
+  fields && embed.addFields(
     ...fields
   )
 

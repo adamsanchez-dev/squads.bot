@@ -7,7 +7,7 @@ import { getVoiceStatus } from "functions/getVoiceStatus";
 import { IProfile } from "interfaces/IProfile";
 import GuildSchema from "models/GuildSchema";
 import ProfileSchema from 'models/ProfileSchema'
-import VoiceChannelHistorySchema from "models/VoiceChannelHistorySchema";
+import VoiceChannelHistorySchema from "models/VoiceChannelHistoricSchema";
 import VoiceChannelSchema from "models/VoiceChannelSchema";
 import { ChannelSettingsButtons } from 'ui/buttons/ChannelSettingsButtons'
 import { ChannelSettingsEmbed } from 'ui/embeds/ChannelSettingsEmbed'
@@ -41,8 +41,8 @@ const voiceStateUpdateHandler = async (
       member: newState.member as GuildMember,
       guild: newState.guild,
     })
+    const { guildRecord, voiceChannelRecord, profileRecord } = await fetchDatabaseRecords(newState);
     if (isEntry) {
-      const { profileRecord } = await fetchDatabaseRecords(newState);
       const platform = profileRecord?.settings?.platform?.abbreviation?.toUpperCase()
       const region = profileRecord?.settings?.region?.abbreviation?.toUpperCase()
 
@@ -78,17 +78,31 @@ const voiceStateUpdateHandler = async (
             components: ChannelSettingsButtons()
           }).catch(()=> console.log("The channel settings message could not be sent"))
 
-          createdChannel.setUserLimit(5).catch(()=> console.log("The user limit could not be updated"))
+          createdChannel.setUserLimit(5).catch(()=> console.log("The user limit could not be updated")).then(async () => {
+            await VoiceChannelSchema.updateOne({
+              channelId: createdChannel.id,
+              archivedAt: { $exists: false }
+            }, {
+              creator: profileRecord?._id
+            });
+
+            new VoiceChannelHistorySchema({
+              guild: guildRecord?._id,
+              channel: voiceChannelRecord?._id,
+              profile: profileRecord?._id,
+              type: "connect",
+            }).save();
+          })
         }
       }
+    } else {
+      new VoiceChannelHistorySchema({
+        guild: guildRecord?._id,
+        channel: voiceChannelRecord?._id,
+        profile: profileRecord?._id,
+        type: "connect",
+      }).save();
     }
-    const { guildRecord, voiceChannelRecord, profileRecord } = await fetchDatabaseRecords(newState);
-    new VoiceChannelHistorySchema({
-      guild: guildRecord?._id,
-      channel: voiceChannelRecord?._id,
-      profile: profileRecord?._id,
-      type: "connect",
-    }).save();
 
     await ProfileSchema.findOneAndUpdate({
       profileId: newState?.member?.id,
@@ -143,6 +157,10 @@ const voiceStateUpdateHandler = async (
           }).catch(()=> console.log("The channel settings message could not be sent"))
 
           createdChannel.setUserLimit(5).catch(()=> console.log("The user limit could not be updated"))
+
+         await VoiceChannelSchema.updateOne({ channelId: createdChannel.id, archivedAt: { $exists: false }}, {
+            creator: profileRecord?._id
+         });
         }
       }
     }

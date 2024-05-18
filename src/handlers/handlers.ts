@@ -103,7 +103,8 @@ export const ButtonHandler = async ({ interaction, isModalSubmit }: {
 
   switch (interaction.customId) {
     case "open-alert":
-    case "delete-alert":
+    case "archive-alert":
+    case "assign-alert":
       return handleAlert({ interaction, isModalSubmit })
     case "change-channel-name":
       return channelNameEdit({ interaction, isModalSubmit })

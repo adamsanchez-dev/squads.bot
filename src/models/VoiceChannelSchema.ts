@@ -12,6 +12,10 @@ const VoiceChannelSchema = new mongoose.Schema<IVoiceChannel>(
       type: String,
       required: true,
     },
+    creator: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Profile"
+    },
     nameHistory: [
       {
         name: {

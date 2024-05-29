@@ -53,6 +53,7 @@ const channelUpdateHandler = async (
     const auditEntry = fetchedLogs.entries.first();
     const profileRecord = await findOrCreateProfile(
       auditEntry?.executor! as unknown as IProfile,
+      newChannel?.guildId as string
     );
 
     newChannel.type === ChannelType.GuildText &&

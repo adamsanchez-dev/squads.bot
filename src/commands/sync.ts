@@ -43,6 +43,7 @@ export default {
 
         const profileRecord = await findOrCreateProfile(
           interaction.member as GuildMember,
+          interaction.guildId as string
         );
 
         channels?.forEach(async (channel) => {
@@ -101,7 +102,7 @@ export default {
 
         members?.forEach(async (member) => {
           try {
-            await findOrCreateProfile(member);
+            await findOrCreateProfile(member, interaction.guildId as string);
           } catch (err) {
             console.log(err);
           }

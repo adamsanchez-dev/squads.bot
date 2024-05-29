@@ -22,6 +22,7 @@ const fetchDatabaseRecords = async (state: VoiceState) => {
 
   const profileRecord = await findOrCreateProfile(
     state?.member! as unknown as IProfile,
+    state?.guild?.id
   )
 
   return { guildRecord, voiceChannelRecord, profileRecord };

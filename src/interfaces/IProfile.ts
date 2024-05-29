@@ -25,4 +25,5 @@ export interface IProfile extends Document {
   displayNameHistory: INameHistory[];
   usernameHistory: INameHistory[];
   voiceChannelTime: IVoiceChannelTime;
+  guilds: string[]
 }

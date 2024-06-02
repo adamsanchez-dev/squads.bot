@@ -29,7 +29,8 @@ const channelCreateHandler = async (channel: VoiceChannel | TextChannel) => {
   const auditEntry = fetchedLogs.entries.first();
 
   const profileRecord = await findOrCreateProfile(
-    auditEntry?.executor! as unknown as IProfile,
+    auditEntry?.executor as User,
+    channel?.guildId as string
   );
 
   if (channel.type === ChannelType.GuildVoice) {

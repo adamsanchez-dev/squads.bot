@@ -1,18 +1,22 @@
-import { GuildMember } from 'discord.js'
+import { GuildMember, User } from 'discord.js'
 import { IProfile } from "interfaces/IProfile";
 import ProfileSchema from "models/ProfileSchema";
 
-export async function findOrCreateProfile(profile: IProfile | GuildMember) {
+export async function findOrCreateProfile(profile: IProfile | GuildMember | User, guildId: string) {
   let avatar;
   let username;
   let isBot;
   let profileId;
-
   if (profile instanceof GuildMember) {
     avatar = profile.user.avatar;
     username = profile.user.username;
     isBot = profile.user.bot;
     profileId = profile.user.id;
+  } else if (profile instanceof User) {
+    avatar = profile.avatar;
+    username = profile.username;
+    isBot = profile.bot;
+    profileId = profile.id;
   } else {
     avatar = profile.avatar;
     username = profile.username;
@@ -49,12 +53,13 @@ export async function findOrCreateProfile(profile: IProfile | GuildMember) {
         voiceChannelTime: {
           time: 0,
           timestamp: Date.now(),
-        }
+        },
       },
       $set: {
         displayName: profile.displayName,
         username: username,
       },
+      $addToSet: {guilds: guildId},
       ...pushToDisplayNameHistory,
       ...pushToUsernameHistory
     },

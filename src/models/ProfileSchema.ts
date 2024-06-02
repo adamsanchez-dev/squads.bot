@@ -67,6 +67,9 @@ const ProfileSchema = new mongoose.Schema<IProfile>(
         type: Date,
         default: Date.now
       },
+    },
+    guilds: {
+      type: [String]
     }
   },
   {

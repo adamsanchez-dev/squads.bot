@@ -34,11 +34,7 @@ export default {
         guildId: interaction?.guild?.id,
       });
 
-      if (
-        (
-          interaction.options as CommandInteractionOptionResolver
-        ).getSubcommand() === "canales"
-      ) {
+      if ((interaction.options as CommandInteractionOptionResolver).getSubcommand() === "canales") {
         const channels = await interaction?.guild?.channels.fetch();
 
         const profileRecord = await findOrCreateProfile(

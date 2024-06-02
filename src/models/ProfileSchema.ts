@@ -70,6 +70,9 @@ const ProfileSchema = new mongoose.Schema<IProfile>(
     },
     guilds: {
       type: [String]
+    },
+    joinedAt: {
+      type: Date
     }
   },
   {

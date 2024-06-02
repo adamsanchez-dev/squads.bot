@@ -1,28 +1,12 @@
-import { GuildMember, User } from 'discord.js'
-import { IProfile } from "interfaces/IProfile";
+import { GuildMember } from 'discord.js'
 import ProfileSchema from "models/ProfileSchema";
 
-export async function findOrCreateProfile(profile: IProfile | GuildMember | User, guildId: string) {
-  let avatar;
-  let username;
-  let isBot;
-  let profileId;
-  if (profile instanceof GuildMember) {
-    avatar = profile.user.avatar;
-    username = profile.user.username;
-    isBot = profile.user.bot;
-    profileId = profile.user.id;
-  } else if (profile instanceof User) {
-    avatar = profile.avatar;
-    username = profile.username;
-    isBot = profile.bot;
-    profileId = profile.id;
-  } else {
-    avatar = profile.avatar;
-    username = profile.username;
-    isBot = profile.bot;
-    profileId = profile.profileId;
-  }
+export async function findOrCreateProfile(profile: GuildMember, guildId: string) {
+  const avatar = profile.user.avatar;
+  const username = profile.user.username;
+  const isBot = profile.user.bot;
+  const profileId = profile.user.id;
+  const joinedAt = profile.joinedTimestamp;
 
   const existingProfile = await ProfileSchema.findOne({ profileId: profileId });
 
@@ -58,6 +42,7 @@ export async function findOrCreateProfile(profile: IProfile | GuildMember | User
       $set: {
         displayName: profile.displayName,
         username: username,
+        joinedAt: joinedAt
       },
       $addToSet: {guilds: guildId},
       ...pushToDisplayNameHistory,

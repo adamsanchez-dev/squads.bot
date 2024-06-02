@@ -72,7 +72,7 @@ const memberUpdateHandler = async (
           await newMember.roles.remove(extraPlatformRoles);
           await updateProfileSettings({
             profileId: newMember.user.id,
-            settings: { platform: platformRoles.find(element => element.roleId === role)?._id }
+            settings: { platform: platformRoles.find(element => element.roleId === role)?.id }
           });
         }
         if (isRegionRole) {
@@ -90,7 +90,7 @@ const memberUpdateHandler = async (
           await newMember.roles.remove(extraRegionRoles);
           await updateProfileSettings({
             profileId: newMember.id,
-            settings: { region: regionRoles.find(element => element.roleId === role)?._id }
+            settings: { region: regionRoles.find(element => element.roleId === role)?.id }
           });
         }
       }

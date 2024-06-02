@@ -13,7 +13,7 @@ export const guildRoleUpdateHandler = async (oldRole: Role, newRole: Role) => {
   await RoleSchema.findOneAndUpdate(
     { roleId: newRole.id },
     {
-      guild: guildRecord?._id,
+      guild: guildRecord?.id,
       name: newRole.name
     }
   );

@@ -35,12 +35,12 @@ const channelCreateHandler = async (channel: VoiceChannel | TextChannel) => {
 
   if (channel.type === ChannelType.GuildVoice) {
     new VoiceChannelSchema({
-      guild: guildRecord._id,
+      guild: guildRecord.id,
       channelId: channel?.id,
       nameHistory: [
         {
           name: channel?.name,
-          profile: profileRecord?._id,
+          profile: profileRecord.id,
         },
       ],
     }).save();
@@ -48,12 +48,12 @@ const channelCreateHandler = async (channel: VoiceChannel | TextChannel) => {
 
   if (channel.type === ChannelType.GuildText) {
     new TextChannelSchema({
-      guild: guildRecord._id,
+      guild: guildRecord.id,
       channelId: channel?.id,
       nameHistory: [
         {
           name: channel?.name,
-          profile: profileRecord?._id,
+          profile: profileRecord.id,
         },
       ],
     }).save();

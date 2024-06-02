@@ -21,19 +21,19 @@ async function updateDataType(
     $pull: {
       protectedTextChannels: guildRecord?.[actionChannelType],
     },
-    [actionChannelType]: textChannelRecord._id,
+    [actionChannelType]: textChannelRecord.id,
     ...(guildRecord?.alertsChannel?.channelId === textChannelRecord?.channelId && { alertsChannel: null }),
     ...(guildRecord?.banNotificationsChannel?.channelId === textChannelRecord?.channelId && { banNotificationsChannel: null }),
     ...(guildRecord?.timeoutNotificationsChannel?.channelId === textChannelRecord?.channelId && { timeoutNotificationsChannel: null }),
   };
 
-  await GuildSchema.findOneAndUpdate({ _id: guildRecord._id }, updateData, {
+  await GuildSchema.findOneAndUpdate({ _id: guildRecord.id }, updateData, {
     new: true,
     multi: true,
   }).then(async () => {
     await GuildSchema.findOneAndUpdate({
       $addToSet: {
-        protectedTextChannels: textChannelRecord._id,
+        protectedTextChannels: textChannelRecord.id,
       },
     });
   });
@@ -97,14 +97,14 @@ export default {
 
       const textChannelRecord = await TextChannelSchema.findOneAndUpdate(
         {
-          guild: guildRecord._id,
+          guild: guildRecord.id,
           channelId: channelOption?.id,
         },
         {
           $setOnInsert: {
             nameHistory: {
               name: channelOption?.name,
-              profile: guildRecord._id,
+              profile: guildRecord.id,
             },
           },
         },
@@ -129,7 +129,7 @@ export default {
       if (isNeutral) {
         const updateData = {
           $pull: {
-            protectedTextChannels: textChannelRecord._id,
+            protectedTextChannels: textChannelRecord.id,
           },
           ...(guildRecord?.alertsChannel?.channelId === channelOption?.id && { alertsChannel: null }),
           ...(guildRecord?.banNotificationsChannel?.channelId  === channelOption?.id && { banNotificationsChannel: null }),
@@ -137,7 +137,7 @@ export default {
         };
 
         await GuildSchema.findOneAndUpdate(
-          { _id: guildRecord._id },
+          { _id: guildRecord.id },
           updateData,
           {
             new: true,

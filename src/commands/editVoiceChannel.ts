@@ -71,14 +71,14 @@ export default {
 
       const voiceChannelRecord = await VoiceChannelSchema.findOneAndUpdate(
         {
-          guild: guildRecord._id,
+          guild: guildRecord.id,
           channelId: channelOption?.id,
         },
         {
           $setOnInsert: {
             nameHistory: {
               name: channelOption?.name,
-              profile: guildRecord._id,
+              profile: guildRecord.id,
             },
           },
         },
@@ -102,11 +102,11 @@ export default {
 
       if (channelType === "entry") {
         await GuildSchema.findOneAndUpdate(
-          { _id: guildRecord._id },
+          { _id: guildRecord.id },
           { $pull: { protectedVoiceChannels: guildRecord?.entryChannel } },
         );
 
-        await updateData(true, guildRecord._id, voiceChannelRecord._id);
+        await updateData(true, guildRecord.id, voiceChannelRecord.id);
 
         await interaction.reply({
           ephemeral: true,
@@ -118,11 +118,11 @@ export default {
       const isTemporary = channelType === "temporary";
 
       await GuildSchema.findOneAndUpdate(
-        { _id: guildRecord._id },
+        { _id: guildRecord.id },
         {
           ...(isTemporary
-            ? { $pull: { protectedVoiceChannels: voiceChannelRecord._id } }
-            : await updateData(false, guildRecord._id, voiceChannelRecord._id)),
+            ? { $pull: { protectedVoiceChannels: voiceChannelRecord.id } }
+            : await updateData(false, guildRecord.id, voiceChannelRecord.id)),
           ...(guildRecord.entryChannel?.channelId === channelOption?.id && { entryChannel: null }),
         },
         { new: true, upsert: true },

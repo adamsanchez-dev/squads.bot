@@ -1,7 +1,7 @@
 import {
   AuditLogEvent,
   ChannelType,
-  Events,
+  Events, GuildMember,
   TextChannel, User,
   VoiceChannel,
 } from 'discord.js'
@@ -28,8 +28,10 @@ const channelCreateHandler = async (channel: VoiceChannel | TextChannel) => {
 
   const auditEntry = fetchedLogs.entries.first();
 
+  const profile = channel.guild?.members?.resolve(auditEntry?.executor?.id as string) as GuildMember
+
   const profileRecord = await findOrCreateProfile(
-    auditEntry?.executor as User,
+    profile,
     channel?.guildId as string
   );
 

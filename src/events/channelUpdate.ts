@@ -2,11 +2,10 @@ import {
   AuditLogEvent,
   ChannelType,
   Events,
-  TextChannel,
+  TextChannel, User,
   VoiceChannel,
-} from "discord.js";
+} from 'discord.js'
 import { findOrCreateProfile } from "functions/findOrCreateProfile";
-import { IProfile } from "interfaces/IProfile";
 import { isEqual } from "lodash";
 import GuildSchema from "models/GuildSchema";
 import TextChannelSchema from "models/TextChannelSchema";
@@ -51,8 +50,9 @@ const channelUpdateHandler = async (
     });
 
     const auditEntry = fetchedLogs.entries.first();
+
     const profileRecord = await findOrCreateProfile(
-      auditEntry?.executor! as unknown as IProfile,
+      auditEntry?.executor as User,
       newChannel?.guildId as string
     );
 

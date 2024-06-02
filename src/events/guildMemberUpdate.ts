@@ -143,7 +143,7 @@ const memberUpdateHandler = async (
   }
 
   if (changes.nickname) {
-    await findOrCreateProfile(newMember as unknown as IProfile, newMember.guild.id);
+    await findOrCreateProfile(newMember as GuildMember, newMember.guild.id);
   }
 };
 export default {

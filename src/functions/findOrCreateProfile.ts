@@ -1,8 +1,8 @@
-import { GuildMember } from 'discord.js'
+import { GuildMember, User } from 'discord.js'
 import { IProfile } from "interfaces/IProfile";
 import ProfileSchema from "models/ProfileSchema";
 
-export async function findOrCreateProfile(profile: IProfile | GuildMember, guildId: string) {
+export async function findOrCreateProfile(profile: IProfile | GuildMember | User, guildId: string) {
   let avatar;
   let username;
   let isBot;
@@ -12,6 +12,11 @@ export async function findOrCreateProfile(profile: IProfile | GuildMember, guild
     username = profile.user.username;
     isBot = profile.user.bot;
     profileId = profile.user.id;
+  } else if (profile instanceof User) {
+    avatar = profile.avatar;
+    username = profile.username;
+    isBot = profile.bot;
+    profileId = profile.id;
   } else {
     avatar = profile.avatar;
     username = profile.username;

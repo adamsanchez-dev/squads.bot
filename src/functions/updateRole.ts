@@ -39,7 +39,7 @@ export const updateRole = async ({
     }
 
     const roleRecord = await RoleSchema.findOneAndUpdate(
-      { guild: guildRecord._id, roleId: role.id },
+      { guild: guildRecord.id, roleId: role.id },
       { $set: updates },
       { new: true, upsert: true },
     );
@@ -49,11 +49,11 @@ export const updateRole = async ({
         { guildId: role.guild.id },
         {
           $addToSet: {
-            platformRoles: roleRecord._id,
+            platformRoles: roleRecord.id,
           },
           $pull: {
-            regionRoles: roleRecord._id,
-            alertRoles: roleRecord._id,
+            regionRoles: roleRecord.id,
+            alertRoles: roleRecord.id,
           },
         },
         { new: true, upsert: true }
@@ -63,11 +63,11 @@ export const updateRole = async ({
         { guildId: role.guild.id },
         {
           $addToSet: {
-            regionRoles: roleRecord._id,
+            regionRoles: roleRecord.id,
           },
           $pull: {
-            platformRoles: roleRecord._id,
-            alertRoles: roleRecord._id,
+            platformRoles: roleRecord.id,
+            alertRoles: roleRecord.id,
           },
         },
         { new: true, upsert: true }
@@ -77,11 +77,11 @@ export const updateRole = async ({
         { guildId: role.guild.id },
         {
           $addToSet: {
-            alertRoles: roleRecord._id,
+            alertRoles: roleRecord.id,
           },
           $pull: {
-            platformRoles: roleRecord._id,
-            regionRoles: roleRecord._id
+            platformRoles: roleRecord.id,
+            regionRoles: roleRecord.id
           },
         },
         { new: true, upsert: true }
@@ -91,12 +91,12 @@ export const updateRole = async ({
         { guildId: role.guild.id },
         {
           $addToSet: {
-            voiceActivityRoles: roleRecord._id,
+            voiceActivityRoles: roleRecord.id,
           },
           $pull: {
-            platformRoles: roleRecord._id,
-            regionRoles: roleRecord._id,
-            alertRoles: roleRecord._id
+            platformRoles: roleRecord.id,
+            regionRoles: roleRecord.id,
+            alertRoles: roleRecord.id
           },
         },
         { new: true, upsert: true }

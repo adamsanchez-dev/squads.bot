@@ -45,9 +45,9 @@ export const handleAlert = async ({
         }).then(message => {
           new AlertHistoricSchema({
             alertId: message.id,
-            guild: guildRecord?._id,
-            channel: voiceChannelRecord?._id,
-            creator: profleRecord?._id,
+            guild: guildRecord?.id,
+            channel: voiceChannelRecord?.id,
+            creator: profleRecord?.id,
             reason: reason as string
           })?.save()
         })
@@ -87,7 +87,7 @@ export const handleAlert = async ({
       const alertRecord = await AlertHistoricSchema.findOneAndUpdate({
         alertId: interaction.message?.id,
       },{
-        assignee: profleRecord?._id,
+        assignee: profleRecord?.id,
         assignedAt: new Date(),
       }).populate(["channel", "creator", "assignee"]);
       interaction.message?.delete()
@@ -113,7 +113,7 @@ export const handleAlert = async ({
 
         let tenMinutesAgo = dayjs().subtract(10, "minutes").toDate();
         const alertRecord = await AlertHistoricSchema.findOne({
-          channel: voiceChannelRecord?._id,
+          channel: voiceChannelRecord?.id,
           createdAt: { $gt : tenMinutesAgo }
         })
 

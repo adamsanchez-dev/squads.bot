@@ -59,30 +59,30 @@ const channelUpdateHandler = async (
     newChannel.type === ChannelType.GuildText &&
       (await TextChannelSchema.findOneAndUpdate(
         {
-          guild: guildRecord._id,
+          guild: guildRecord.id,
           channelId: newChannel.id as string,
         },
         {
           $push: {
             nameHistory: {
               name: changes.name.after,
-              profile: profileRecord?._id,
+              profile: profileRecord.id,
             },
           },
         },
       ));
 
-    newChannel.type === ChannelType.GuildVoice &&
+    (newChannel.type === ChannelType.GuildVoice && !profileRecord.bot)  &&
       (await VoiceChannelSchema.findOneAndUpdate(
         {
-          guild: guildRecord._id,
+          guild: guildRecord.id,
           channelId: newChannel.id as string,
         },
         {
           $push: {
             nameHistory: {
               name: changes.name.after,
-              profile: profileRecord?._id,
+              profile: profileRecord.id,
             },
           },
         },

@@ -16,7 +16,7 @@ const chanelDeleteHandler = async (channel: VoiceChannel | TextChannel) => {
   if (channel.type === ChannelType.GuildVoice) {
     const voiceChannelRecord = await VoiceChannelSchema.findOneAndUpdate(
       {
-        guild: guildRecord._id,
+        guild: guildRecord.id,
         channelId: channel?.id,
       },
       {
@@ -26,11 +26,11 @@ const chanelDeleteHandler = async (channel: VoiceChannel | TextChannel) => {
 
     if (voiceChannelRecord) {
       await GuildSchema.findOneAndUpdate(
-        { _id: guildRecord._id },
+        { _id: guildRecord.id },
         {
-          $pull: { protectedVoiceChannels: voiceChannelRecord._id },
+          $pull: { protectedVoiceChannels: voiceChannelRecord.id },
           ...(guildRecord?.entryChannel?.toString() ===
-            voiceChannelRecord._id.toString() && { entryChannel: null }),
+            voiceChannelRecord.id.toString() && { entryChannel: null }),
         },
       );
     }
@@ -39,7 +39,7 @@ const chanelDeleteHandler = async (channel: VoiceChannel | TextChannel) => {
   if (channel.type === ChannelType.GuildText) {
     const textChannelRecord = await TextChannelSchema.findOneAndUpdate(
       {
-        guild: guildRecord._id,
+        guild: guildRecord.id,
         channelId: channel?.id,
       },
       {
@@ -49,19 +49,19 @@ const chanelDeleteHandler = async (channel: VoiceChannel | TextChannel) => {
 
     if (textChannelRecord) {
       await GuildSchema.findOneAndUpdate(
-        { _id: guildRecord._id },
+        { _id: guildRecord.id },
         {
-          $pull: { protectedTextChannels: textChannelRecord._id },
+          $pull: { protectedTextChannels: textChannelRecord.id },
           ...(guildRecord?.alertsChannel?.toString() ===
-            textChannelRecord._id.toString() && { alertsChannel: null }),
+            textChannelRecord.id.toString() && { alertsChannel: null }),
 
           ...(guildRecord?.banNotificationsChannel?.toString() ===
-            textChannelRecord._id.toString() && {
+            textChannelRecord.id.toString() && {
             banNotificationsChannel: null,
           }),
 
           ...(guildRecord?.timeoutNotificationsChannel?.toString() ===
-            textChannelRecord._id.toString() && {
+            textChannelRecord.id.toString() && {
             timeoutNotificationsChannel: null,
           }),
         },

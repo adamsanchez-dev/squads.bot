@@ -84,13 +84,13 @@ const voiceStateUpdateHandler = async (
               channelId: createdChannel.id,
               archivedAt: { $exists: false }
             }, {
-              creator: profileRecord?._id
+              creator: profileRecord.id
             });
 
             new VoiceChannelHistorySchema({
-              guild: guildRecord?._id,
-              channel: voiceChannelRecord?._id,
-              profile: profileRecord?._id,
+              guild: guildRecord?.id,
+              channel: voiceChannelRecord?.id,
+              profile: profileRecord.id,
               type: "connect",
             }).save();
           })
@@ -98,9 +98,9 @@ const voiceStateUpdateHandler = async (
       }
     } else {
       new VoiceChannelHistorySchema({
-        guild: guildRecord?._id,
-        channel: voiceChannelRecord?._id,
-        profile: profileRecord?._id,
+        guild: guildRecord?.id,
+        channel: voiceChannelRecord?.id,
+        profile: profileRecord.id,
         type: "connect",
       }).save();
     }
@@ -160,7 +160,7 @@ const voiceStateUpdateHandler = async (
           createdChannel.setUserLimit(5).catch(()=> console.log("The user limit could not be updated"))
 
          await VoiceChannelSchema.updateOne({ channelId: createdChannel.id, archivedAt: { $exists: false }}, {
-            creator: profileRecord?._id
+            creator: profileRecord.id
          });
         }
       }
@@ -175,11 +175,11 @@ const voiceStateUpdateHandler = async (
     });
 
     new VoiceChannelHistorySchema({
-      guild: guildRecord?._id,
-      profile: profileRecord?._id,
+      guild: guildRecord?.id,
+      profile: profileRecord.id,
       type: "move",
-      from: oldVoiceChannelRecord?._id,
-      to: newVoiceChannelRecord?._id,
+      from: oldVoiceChannelRecord?.id,
+      to: newVoiceChannelRecord?.id,
     }).save();
   }
 
@@ -195,9 +195,9 @@ const voiceStateUpdateHandler = async (
     const { guildRecord, profileRecord, voiceChannelRecord } = await fetchDatabaseRecords(oldState);
 
     new VoiceChannelHistorySchema({
-      guild: guildRecord?._id,
-      channel: voiceChannelRecord?._id,
-      profile: profileRecord?._id,
+      guild: guildRecord?.id,
+      channel: voiceChannelRecord?.id,
+      profile: profileRecord.id,
       type: "disconnect",
     }).save();
 

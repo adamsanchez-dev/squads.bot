@@ -51,13 +51,13 @@ export default {
             await TextChannelSchema.findOneAndUpdate(
               {
                 channelId: channel.id,
-                guild: guildRecord?._id,
+                guild: guildRecord?.id,
               },
               {
                 $setOnInsert: {
                   nameHistory: {
                     name: channel.name,
-                    profile: profileRecord._id,
+                    profile: profileRecord.id,
                   },
                 },
               },
@@ -72,13 +72,13 @@ export default {
             await VoiceChannelSchema.findOneAndUpdate(
               {
                 channelId: channel.id,
-                guild: guildRecord?._id,
+                guild: guildRecord?.id,
               },
               {
                 $setOnInsert: {
                   nameHistory: {
                     name: channel.name,
-                    profile: profileRecord._id,
+                    profile: profileRecord.id,
                   },
                 },
               },

@@ -19,6 +19,9 @@ const initDiscordClient = (): Client => {
 
   const client = new Client({ intents: requiredIntents })
 
+ 
+
+
   CommandHandler(client)
   EventHandler(client)
 

@@ -1,15 +1,17 @@
 import {
   ButtonInteraction,
-  Client, ClientEvents,
+  Client,
+  ClientEvents,
   CommandInteraction,
   VoiceChannel,
-} from 'discord.js'
+} from "discord.js";
 import * as fs from "fs";
-import { channelLimitEdit } from 'functions/channelLimitEdit'
-import { channelNameEdit } from 'functions/channelNameEdit'
+import { channelLimitEdit } from "functions/channelLimitEdit";
+import { channelNameEdit } from "functions/channelNameEdit";
 import { handleAlert } from "functions/handleAlert";
+import { handleVerification } from "functions/handleVerification";
 import * as path from "path";
-import { ErrorEmbed } from 'ui/embeds/ErrorEmbed'
+import { ErrorEmbed } from "ui/embeds/ErrorEmbed";
 
 interface Handler {
   name: string;
@@ -23,7 +25,7 @@ interface Handler {
 async function loadHandler(
   filePath: string,
   client: Client,
-  handlerAction: (handler: Handler, client: Client) => void,
+  handlerAction: (handler: Handler, client: Client) => void
 ) {
   const handler = (await import(filePath)).default;
   handlerAction(handler, client);
@@ -32,11 +34,14 @@ async function loadHandler(
 function processFilesInDirectory(
   directoryPath: string,
   client: Client,
-  handlerAction: (handler: Handler, client: Client) => void,
+  handlerAction: (handler: Handler, client: Client) => void
 ) {
   const filesInDirectory = fs
-  .readdirSync(directoryPath)
-  .filter((file) => (file.endsWith(".ts") || file.endsWith(".js")) && !file.endsWith(".old"));
+    .readdirSync(directoryPath)
+    .filter(
+      (file) =>
+        (file.endsWith(".ts") || file.endsWith(".js")) && !file.endsWith(".old")
+    );
   for (const file of filesInDirectory) {
     const filePath = path.join(directoryPath, file);
     loadHandler(filePath, client, handlerAction);
@@ -46,7 +51,7 @@ function processFilesInDirectory(
 async function loadHandlers(
   client: Client,
   handlersFolder: string,
-  handlerAction: (handler: Handler, client: Client) => void,
+  handlerAction: (handler: Handler, client: Client) => void
 ) {
   const parentDirName = path.resolve(__dirname, "../");
   const handlerDirectoryPath = path.join(parentDirName, handlersFolder);
@@ -78,12 +83,17 @@ export const EventHandler = (client: Client) => {
   });
 };
 
-export const ButtonHandler = async ({ interaction, isModalSubmit }: {
-  interaction: ButtonInteraction,
-  isModalSubmit: boolean
+export const ButtonHandler = async ({
+  interaction,
+  isModalSubmit,
+}: {
+  interaction: ButtonInteraction;
+  isModalSubmit: boolean;
 }) => {
-  const channel = await interaction.channel?.fetch() as VoiceChannel
-  const isMemberInChannel = channel.members.get(interaction?.member?.user?.id as string)
+  const channel = (await interaction.channel?.fetch()) as VoiceChannel;
+  const isMemberInChannel = channel.members.get(
+    interaction?.member?.user?.id as string
+  );
 
   if (!isMemberInChannel) {
     return interaction.reply({
@@ -92,26 +102,29 @@ export const ButtonHandler = async ({ interaction, isModalSubmit }: {
           fields: [
             {
               name: "Error",
-              value: "No eres miembro de esta sala"
-            }
-          ]
-        })
+              value: "No eres miembro de esta sala",
+            },
+          ],
+        }),
       ],
-      ephemeral: true
-    })
+      ephemeral: true,
+    });
   }
 
   switch (interaction.customId) {
     case "open-alert":
     case "archive-alert":
     case "assign-alert":
-      return handleAlert({ interaction, isModalSubmit })
+      return handleAlert({ interaction, isModalSubmit });
     case "change-channel-name":
-      return channelNameEdit({ interaction, isModalSubmit })
+      return channelNameEdit({ interaction, isModalSubmit });
     case "increase-limit":
     case "decrease-limit":
-      return channelLimitEdit({ interaction })
+      return channelLimitEdit({ interaction });
+    case "open-verification":
+    case "submit-verification":
+      return handleVerification({ interaction, isModalSubmit });
     default:
-      return null
+      return null;
   }
-}
+};

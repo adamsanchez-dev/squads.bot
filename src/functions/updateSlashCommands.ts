@@ -1,16 +1,15 @@
-import checkGameProfile from "commands/checkGameProfile";
 import createChannel from "commands/createChannel";
 import editActivityRole from "commands/editActivityRole";
 import editRole from "commands/editRole";
 import editTextChannel from "commands/editTextChannel";
 import editVoiceChannel from "commands/editVoiceChannel";
+import embedGeneration from "commands/embedGeneration";
 import enableActivityBoost from "commands/enableActivityBoost";
 import sync from "commands/sync";
 import { Client } from "discord.js";
 
 export const updateSlashCommands = async (client: Client) => {
   const commands = [
-    checkGameProfile,
     editVoiceChannel,
     editTextChannel,
     createChannel,
@@ -18,6 +17,7 @@ export const updateSlashCommands = async (client: Client) => {
     editActivityRole,
     enableActivityBoost,
     sync,
+    embedGeneration,
   ];
   try {
     const resolvedCommands = await Promise.all(

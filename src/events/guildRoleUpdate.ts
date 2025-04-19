@@ -1,20 +1,19 @@
-import { Events, Role } from 'discord.js'
-import GuildSchema from 'models/GuildSchema'
-import RoleSchema from 'models/RoleSchema'
+import { Events, Role } from "discord.js";
+import GuildSchema from "models/GuildSchema";
+import RoleSchema from "models/RoleSchema";
 
 export const guildRoleUpdateHandler = async (oldRole: Role, newRole: Role) => {
-  console.log(newRole.name)
   if (oldRole.name === newRole.name) return;
 
   const guildRecord = await GuildSchema.findOne({
-    guildId: newRole.guild.id
-  })
+    guildId: newRole.guild.id,
+  });
 
   await RoleSchema.findOneAndUpdate(
     { roleId: newRole.id },
     {
       guild: guildRecord?.id,
-      name: newRole.name
+      name: newRole.name,
     }
   );
 };

@@ -23,7 +23,7 @@ export const updateRole = async ({
     updates["abbreviation"] = abbreviation;
   }
 
-  if (levelHours >= 0) {
+  if (levelHours >= 0 && type === "voice-activity") {
     updates["levelHours"] = levelHours;
   }
 
@@ -41,7 +41,7 @@ export const updateRole = async ({
     const roleRecord = await RoleSchema.findOneAndUpdate(
       { guild: guildRecord.id, roleId: role.id },
       { $set: updates },
-      { new: true, upsert: true },
+      { new: true, upsert: true }
     );
 
     if (type === "platform") {
@@ -81,7 +81,7 @@ export const updateRole = async ({
           },
           $pull: {
             platformRoles: roleRecord.id,
-            regionRoles: roleRecord.id
+            regionRoles: roleRecord.id,
           },
         },
         { new: true, upsert: true }
@@ -96,7 +96,23 @@ export const updateRole = async ({
           $pull: {
             platformRoles: roleRecord.id,
             regionRoles: roleRecord.id,
-            alertRoles: roleRecord.id
+            alertRoles: roleRecord.id,
+          },
+        },
+        { new: true, upsert: true }
+      );
+    } else if (type === "rank") {
+      await GuildSchema.findOneAndUpdate(
+        { guildId: role.guild.id },
+        {
+          $addToSet: {
+            gameRankRoles: roleRecord.id,
+          },
+          $pull: {
+            platformRoles: roleRecord.id,
+            regionRoles: roleRecord.id,
+            alertRoles: roleRecord.id,
+            voiceActivityRoles: roleRecord.id,
           },
         },
         { new: true, upsert: true }

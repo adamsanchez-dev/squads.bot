@@ -3,9 +3,11 @@ import { Events, GuildMember, VoiceState } from "discord.js";
 import { findOrCreateProfile } from "functions/findOrCreateProfile";
 import { getVoiceStatus } from "functions/getVoiceStatus";
 import { sanitizeMemberRoles } from "functions/sanitizeProfileRoles";
+import { statsApiProfileLookupById } from "functions/statsApiProfileLookupById";
 import { tempChannelArchive } from "functions/tempChannelArchive";
 import { tempChannelCreate } from "functions/tempChannelCreate";
 import { translateRanks } from "functions/translateRanks";
+import { IGameProfile } from "interfaces/IGameProfile";
 import GameProfileSchema from "models/GameProfileSchema";
 import GuildSchema from "models/GuildSchema";
 import ProfileSchema from "models/ProfileSchema";
@@ -36,9 +38,29 @@ const fetchDatabaseRecords = async (state: VoiceState) => {
     { timestamp: dayjs(0).toISOString(), profileId: "" } // Initial value with a valid ISO string and default profileId
   )?.profileId;
 
+  // Fetch the game profile record from the database
   const gameProfileRecord = await GameProfileSchema.findOne({
     profileId: currentGameProfileId,
   });
+
+  if (gameProfileRecord) {
+    // Check if the `updatedAt` field is older than 6 minutes
+    const isOlderThanSixMinutes =
+      dayjs().diff(dayjs(gameProfileRecord.updatedAt), "minute") > 6;
+
+    if (isOlderThanSixMinutes) {
+      // Fetch the latest game profile data
+      const gameProfile: IGameProfile = await statsApiProfileLookupById({
+        profileId: currentGameProfileId as string,
+      });
+
+      // Update the game profile record with the new data
+      gameProfileRecord.set(gameProfile);
+
+      // Save the updated record
+      await gameProfileRecord.save();
+    }
+  }
 
   return { guildRecord, voiceChannelRecord, profileRecord, gameProfileRecord };
 };

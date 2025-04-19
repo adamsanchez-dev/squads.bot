@@ -29,6 +29,7 @@ export interface IGameProfile extends Document {
   platform: string;
   level: number;
   seasonalRecords: ISeasonalRecords;
+  updatedAt: string;
   displayNameHistory: Array<{
     displayName: string;
     changedAt: string;

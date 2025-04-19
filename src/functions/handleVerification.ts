@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import {
   ButtonInteraction,
   Guild,
@@ -12,6 +13,7 @@ import { findOrCreateGameProfile } from "./findOrCreateGameProfile";
 import { sanitizeMemberRoles } from "./sanitizeProfileRoles";
 import { statsApiConfigLookup } from "./statsApiConfigLookup";
 import { statsApiProfileLookup } from "./statsApiProfileLookup";
+import { statsApiProfileLookupById } from "./statsApiProfileLookupById";
 import { translateRanks } from "./translateRanks";
 
 export const handleVerification = async ({
@@ -101,6 +103,26 @@ export const handleVerification = async ({
               "No se ha podido guardar tu perfil de juego en nuestra base de datos.",
             ephemeral: true,
           });
+        }
+
+        if (gameProfile) {
+          // Check if the `updatedAt` field is older than 6 minutes
+          const isOlderThanSixMinutes =
+            dayjs().diff(dayjs(gameProfile.updatedAt), "minute") > 6;
+
+          if (isOlderThanSixMinutes) {
+            // Fetch the latest game profile data
+            const updatedGameProfile: IGameProfile =
+              await statsApiProfileLookupById({
+                profileId: gameProfileRecord?.profileId as string,
+              });
+
+            // Update the game profile record with the new data
+            gameProfileRecord.set(updatedGameProfile);
+
+            // Save the updated record
+            await gameProfileRecord.save();
+          }
         }
 
         await sanitizeMemberRoles({

@@ -17,7 +17,7 @@ export const channelLimitEdit = async ({
           InfoEmbed({
             fields: [
               {
-                name: `Límite de sala acutalizado`,
+                name: `Límite de sala actualizado`,
                 value: `Límite actual: ${currentChannelLimit + 1}`,
               },
             ],
@@ -49,7 +49,7 @@ export const channelLimitEdit = async ({
           InfoEmbed({
             fields: [
               {
-                name: `Límite de sala acutalizado`,
+                name: `Límite de sala actualizado`,
                 value: `Límite actual: ${currentChannelLimit - 1}`,
               },
             ],

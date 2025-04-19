@@ -1,5 +1,5 @@
-import { IProfile } from 'interfaces/IProfile';
-import mongoose from 'mongoose'
+import { IProfile } from "interfaces/IProfile";
+import mongoose from "mongoose";
 
 const ProfileSchema = new mongoose.Schema<IProfile>(
   {
@@ -25,12 +25,25 @@ const ProfileSchema = new mongoose.Schema<IProfile>(
     settings: {
       platform: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Role"
+        ref: "Role",
       },
       region: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Role"
+        ref: "Role",
       },
+      gameProfiles: [
+        {
+          profileId: {
+            type: String,
+            required: true,
+          },
+          _id: false,
+          timestamp: {
+            type: Date,
+            default: Date.now,
+          },
+        },
+      ],
     },
     displayNameHistory: [
       {
@@ -61,23 +74,23 @@ const ProfileSchema = new mongoose.Schema<IProfile>(
     voiceChannelTime: {
       time: {
         type: mongoose.Schema.Types.BigInt,
-        default: 0
+        default: 0,
       },
       timestamp: {
         type: Date,
-        default: Date.now
+        default: Date.now,
       },
     },
     guilds: {
-      type: [String]
+      type: [String],
     },
     joinedAt: {
-      type: Date
-    }
+      type: Date,
+    },
   },
   {
     timestamps: { createdAt: "createdAt", updatedAt: "updatedAt" },
-  },
+  }
 );
 
 export default mongoose.model<IProfile>("Profile", ProfileSchema);

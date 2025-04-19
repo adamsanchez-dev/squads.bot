@@ -51,6 +51,12 @@ const GuildSchema = new mongoose.Schema<IGuild>(
         ref: "Role",
       },
     ],
+    gameRankRoles: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Role",
+      },
+    ],
     alertRoles: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -75,7 +81,7 @@ const GuildSchema = new mongoose.Schema<IGuild>(
   },
   {
     timestamps: { createdAt: "createdAt", updatedAt: "updatedAt" },
-  },
+  }
 );
 
 export default mongoose.model<IGuild>("Guild", GuildSchema);

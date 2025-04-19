@@ -1,46 +1,36 @@
-import { Document, Schema } from "mongoose";
+import { Document } from "mongoose";
 
-
-export interface IRainbowSixProfile {
-  userId: string;
-  profileId: string;
-  displayName: string;
-  platform: string;
-  level: number;
-  seasonalRecords: {
-    [seasonName: string]: {
-      ranked?: GameModeStats;
-      casual?: GameModeStats;
-      warmup?: GameModeStats;
-      event?: GameModeStats;
-      standard?: GameModeStats;
+export interface ISeasonalRecords {
+  [key: string]: {
+    [key: string]: {
+      mode: string;
+      kills: number;
+      deaths: number;
+      wins: number;
+      losses: number;
+      abandons: number;
+      rankPoints?: number;
+      maxRankPoints?: number;
+      rank?: string;
+      maxRank?: string;
     };
   };
-  updatedAt: string;
-  fetchedAt: string;
-  views: number;
-  lastPlayed: string;
-  displayNameHistory: string[];
 }
 
-interface GameModeStats {
-  kills: number;
-  deaths: number;
-  wins: number;
-  losses: number;
-  abandons: number;
-  rankPoints: number;
-  maxRankPoints: number;
-  rank: string;
-  maxRank: string;
+export interface IGameProfileBasicInfo {
+  profileId: string;
+  timestamp: string;
 }
 
 export interface IGameProfile extends Document {
-  discordProfile: Schema.Types.ObjectId;
   userId: string;
   profileId: string;
   displayName: string;
   platform: string;
   level: number;
-  rainbowSixProfile: IRainbowSixProfile;
+  seasonalRecords: ISeasonalRecords;
+  displayNameHistory: Array<{
+    displayName: string;
+    changedAt: string;
+  }>;
 }

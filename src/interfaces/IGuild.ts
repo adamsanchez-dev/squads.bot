@@ -1,6 +1,6 @@
-import { ITextChannel } from 'interfaces/ITextChannel'
+import { ITextChannel } from "interfaces/ITextChannel";
 import { Document } from "mongoose";
-import { IRole } from './IRole';
+import { IRole } from "./IRole";
 
 export interface IGuild extends Document {
   guildId: string;
@@ -12,6 +12,7 @@ export interface IGuild extends Document {
   platformRoles: IRole[];
   regionRoles: IRole[];
   voiceActivityRoles: IRole[];
+  gameRankRoles: IRole[];
   alertRoles: IRole[];
   alertsChannel: ITextChannel;
   banNotificationsChannel: ITextChannel;

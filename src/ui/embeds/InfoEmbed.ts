@@ -1,12 +1,12 @@
-import { Embed } from 'ui/embeds/Embed'
+import { Embed } from "ui/embeds/Embed";
 
 export function InfoEmbed({
-  fields
-} : {
+  fields,
+}: {
   fields: { name: string; value: string }[];
 }) {
   return Embed({
     color: "Blurple",
-    fields: fields
-  })
+    fields: fields,
+  });
 }

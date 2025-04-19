@@ -1,8 +1,10 @@
-import { IRole } from 'interfaces/IRole'
+import { IRole } from "interfaces/IRole";
+import { IGameProfileBasicInfo } from "./IGameProfile";
 
 export interface IProfileSettings {
   platform?: IRole;
   region?: IRole;
+  gameProfiles?: IGameProfileBasicInfo[];
 }
 
 interface INameHistory {
@@ -25,6 +27,6 @@ export interface IProfile extends Document {
   displayNameHistory: INameHistory[];
   usernameHistory: INameHistory[];
   voiceChannelTime: IVoiceChannelTime;
-  guilds: string[]
-  joinedAt: Date
+  guilds: string[];
+  joinedAt: Date;
 }

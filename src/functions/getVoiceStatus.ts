@@ -1,7 +1,5 @@
 import { VoiceState } from "discord.js";
 import GuildSchema from "models/GuildSchema";
-import VoiceChannelSchema from "models/VoiceChannelSchema";
-import { Schema, Types } from 'mongoose'
 
 export const getVoiceStatus = async ({
   oldState,
@@ -21,9 +19,9 @@ export const getVoiceStatus = async ({
   if (newChannel && !oldChannel) {
     const guildRecord = await GuildSchema.findOne({
       guildId: newChannel?.guild.id as string,
-    }).populate(["entryChannel"])
+    }).populate(["entryChannel"]);
 
-    const isEntry = guildRecord?.entryChannel?.channelId === newChannel.id
+    const isEntry = guildRecord?.entryChannel?.channelId === newChannel.id;
     const memberCount = newChannel.members.size;
     return {
       action: "connect",
@@ -34,10 +32,12 @@ export const getVoiceStatus = async ({
   if (newChannel && oldChannel && newChannelId !== oldChannelId) {
     const guildRecord = await GuildSchema.findOne({
       guildId: oldChannel?.guild.id as string,
-    }).populate(["protectedVoiceChannels", "entryChannel"])
+    }).populate(["protectedVoiceChannels", "entryChannel"]);
 
-    const isProtected = guildRecord?.protectedVoiceChannels.some(channel => channel.channelId === oldChannel.id);
-    const isEntry = guildRecord?.entryChannel?.channelId === newChannel.id
+    const isProtected = guildRecord?.protectedVoiceChannels.some(
+      (channel) => channel.channelId === oldChannel.id
+    );
+    const isEntry = guildRecord?.entryChannel?.channelId === newChannel.id;
 
     const memberCount = oldChannel.members.size;
     return {
@@ -50,9 +50,11 @@ export const getVoiceStatus = async ({
   if (!newChannel && oldChannel) {
     const guildRecord = await GuildSchema.findOne({
       guildId: oldChannel?.guild.id as string,
-    }).populate(['protectedVoiceChannels'])
+    }).populate(["protectedVoiceChannels"]);
 
-    const isProtected = guildRecord?.protectedVoiceChannels.some(channel => channel.channelId === oldChannel.id);
+    const isProtected = guildRecord?.protectedVoiceChannels.some(
+      (channel) => channel.channelId === oldChannel.id
+    );
 
     const memberCount = oldChannel.members.size;
     return {

@@ -9,7 +9,7 @@ import { updateRole } from "functions/updateRole";
 
 async function handleError(
   interaction: CommandInteraction,
-  errorMessage: string,
+  errorMessage: string
 ) {
   try {
     await interaction.reply({
@@ -28,31 +28,29 @@ export default {
     .setDefaultMemberPermissions(PermissionsBitField.Flags.Administrator)
     .setDescription("Editar ajustes de un rol de actividad")
     .addRoleOption((option) =>
-      option.setName("rol").setDescription("Rol a editar").setRequired(true),
+      option.setName("rol").setDescription("Rol a editar").setRequired(true)
     )
     .addStringOption((option) =>
       option
         .setName("tipo")
         .setDescription("Tipo de rol")
-        .addChoices(
-          { name: "Actividad voz", value: "voice-activity" }
-        )
-        .setRequired(true),
+        .addChoices({ name: "Actividad voz", value: "voice-activity" })
+        .setRequired(true)
     )
-  .addStringOption((option) =>
-    option
-    .setName("abreviatura")
-    .setDescription("Abreviatura de rol")
-    .setMinLength(2)
-    .setRequired(true)
-  )
-  .addNumberOption((option) =>
-    option
-    .setName("horas")
-    .setDescription("Horas requeridas")
-    .setRequired(true)
-    .setMinValue(0)
-  ),
+    .addStringOption((option) =>
+      option
+        .setName("abreviatura")
+        .setDescription("Abreviatura de rol")
+        .setMinLength(2)
+        .setRequired(true)
+    )
+    .addNumberOption((option) =>
+      option
+        .setName("horas")
+        .setDescription("Horas requeridas")
+        .setRequired(true)
+        .setMinValue(0)
+    ),
   async run(interaction: CommandInteraction) {
     const role = interaction.options.get("rol")?.role;
     if (!role) {
@@ -65,13 +63,15 @@ export default {
       return handleError(interaction, "Tipo de rol no seleccionado.");
     }
 
-    const abbreviation = (interaction.options.get("abreviatura")?.value as string).toLowerCase();
+    const abbreviation = (
+      interaction.options.get("abreviatura")?.value as string
+    ).toLowerCase();
 
     if (!abbreviation) {
       return handleError(interaction, "Abreviatura de rol no establecida.");
     }
 
-    const hours = interaction.options.get("horas")?.value
+    const hours = interaction.options.get("horas")?.value;
 
     if (typeof hours !== "number") {
       return handleError(interaction, "Horas requeridas de rol no válidas.");

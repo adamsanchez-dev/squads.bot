@@ -9,6 +9,7 @@ export const guildMemberAddHandler = async (member: GuildMember) => {
       displayName: member.displayName,
       username: member.user.username,
       bot: member.user.bot,
+      joinedAt: member.joinedTimestamp,
       $addToSet: {guilds: member.guild.id}
     },
     { new: true, upsert: true },

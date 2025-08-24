@@ -3,6 +3,7 @@ import { Events, GuildMember, VoiceState } from "discord.js";
 import { findOrCreateProfile } from "functions/findOrCreateProfile";
 import { getVoiceStatus } from "functions/getVoiceStatus";
 import { sanitizeMemberRoles } from "functions/sanitizeProfileRoles";
+import { statsApiConfigLookup } from "functions/statsApiConfigLookup";
 import { statsApiProfileLookupById } from "functions/statsApiProfileLookupById";
 import { tempChannelArchive } from "functions/tempChannelArchive";
 import { tempChannelCreate } from "functions/tempChannelCreate";
@@ -73,6 +74,8 @@ const voiceStateUpdateHandler = async (
     oldState,
     newState,
   });
+  const gameConfig = await statsApiConfigLookup();
+  const currentSeasonName = gameConfig?.currentSeason;
 
   if (action === "connect") {
     sanitizeMemberRoles({
@@ -86,15 +89,17 @@ const voiceStateUpdateHandler = async (
       gameProfileRecord,
     } = await fetchDatabaseRecords(newState);
 
+
     if (isEntry) {
       const platform =
         profileRecord?.settings?.platform?.abbreviation?.toUpperCase();
       const region =
         profileRecord?.settings?.region?.abbreviation?.toUpperCase();
+        
 
       const rank = translateRanks({
         rank:
-          gameProfileRecord?.seasonalRecords?.["prep-phase"]?.ranked?.rank ||
+          gameProfileRecord?.seasonalRecords?.[currentSeasonName]?.ranked?.rank ||
           "unranked",
         lang: "es",
         withNumber: false,
@@ -217,7 +222,7 @@ const voiceStateUpdateHandler = async (
 
       const rank = translateRanks({
         rank:
-          gameProfileRecord?.seasonalRecords?.["prep-phase"]?.ranked?.rank ||
+          gameProfileRecord?.seasonalRecords?.[currentSeasonName]?.ranked?.rank ||
           "unranked",
         lang: "es",
         withNumber: false,

@@ -1,6 +1,7 @@
 import { SlashCommandBuilder } from "@discordjs/builders";
 import {
   ChannelType,
+  ChatInputCommandInteraction,
   CommandInteraction,
   CommandInteractionOptionResolver,
   Events,
@@ -28,7 +29,7 @@ export default {
         .setName("miembros")
         .setDescription("Guardar todos los miembros en la base de datos"),
     ),
-  async run(interaction: CommandInteraction) {
+  async run(interaction: ChatInputCommandInteraction) {
     try {
       const guildRecord = await GuildSchema.findOne({
         guildId: interaction?.guild?.id,

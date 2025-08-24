@@ -1,6 +1,7 @@
 import { SlashCommandBuilder } from "@discordjs/builders";
 import {
   ChannelType,
+  ChatInputCommandInteraction,
   CommandInteraction,
   Events,
   PermissionsBitField,
@@ -13,7 +14,7 @@ import TextChannelSchema from "models/TextChannelSchema";
 async function updateDataType(
   guildRecord: IGuild,
   textChannelRecord: ITextChannel,
-  interaction: CommandInteraction,
+  interaction: ChatInputCommandInteraction,
   actionChannelType: "timeoutNotificationsChannel" | "banNotificationsChannel" | "alertsChannel",
   actionType: string,
 ) {
@@ -76,7 +77,7 @@ export default {
           { name: "Borrar canal", value: "delete" },
         ),
     ),
-  async run(interaction: CommandInteraction) {
+  async run(interaction: ChatInputCommandInteraction) {
     try {
       const channelOption = interaction.options.get("canal")?.channel;
       const actionOption = interaction.options.get("acción")?.value;

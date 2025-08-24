@@ -4,6 +4,7 @@ import { IRole } from "interfaces/IRole";
 import GameProfileSchema from "models/GameProfileSchema";
 import GuildSchema from "models/GuildSchema";
 import ProfileSchema from "models/ProfileSchema";
+import { statsApiConfigLookup } from "./statsApiConfigLookup";
 
 export async function sanitizeMemberRoles({
   member,
@@ -37,10 +38,13 @@ export async function sanitizeMemberRoles({
     profileId: currentGameProfileId,
   });
 
+  const gameConfig = await statsApiConfigLookup();
+  const currentSeasonName = gameConfig?.currentSeason;
+
   const currentRankRole = guildRecord?.gameRankRoles?.find(
     (role) =>
       role.abbreviation ===
-      gameProfileRecord?.seasonalRecords?.["prep-phase"]?.ranked?.rank
+      gameProfileRecord?.seasonalRecords?.[currentSeasonName]?.ranked?.rank
   );
 
   const roleTypes = [

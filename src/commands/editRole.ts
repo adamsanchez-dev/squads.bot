@@ -1,5 +1,6 @@
 import { SlashCommandBuilder } from "@discordjs/builders";
 import {
+  ChatInputCommandInteraction,
   CommandInteraction,
   Events,
   PermissionsBitField,
@@ -49,7 +50,7 @@ export default {
         .setMinLength(2)
         .setRequired(true)
     ),
-  async run(interaction: CommandInteraction) {
+  async run(interaction: ChatInputCommandInteraction) {
     const role = interaction.options.get("rol")?.role;
     if (!role) {
       return handleError(interaction, "Rol no encontrado.");

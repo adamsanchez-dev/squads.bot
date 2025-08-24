@@ -1,5 +1,5 @@
 import { SlashCommandBuilder } from "@discordjs/builders";
-import { CommandInteraction, Events, PermissionsBitField } from "discord.js";
+import { ChatInputCommandInteraction, CommandInteraction, Events, PermissionsBitField } from "discord.js";
 import { VerificationButtons } from "ui/buttons/VerificationButtons";
 import { VerificationEmbed } from "ui/embeds/VerificationEmbed";
 
@@ -30,7 +30,7 @@ export default {
         .addChoices({ name: "Verfificación", value: "verification" })
         .setRequired(true)
     ),
-  async run(interaction: CommandInteraction) {
+  async run(interaction: ChatInputCommandInteraction) {
     const panelType = interaction.options.get("tipo")?.value;
 
     if (!panelType) {

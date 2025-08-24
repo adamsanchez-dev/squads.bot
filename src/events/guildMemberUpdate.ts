@@ -1,5 +1,6 @@
 import { Events, GuildMember, Role } from "discord.js";
 import { findOrCreateProfile } from "functions/findOrCreateProfile";
+import { statsApiConfigLookup } from "functions/statsApiConfigLookup";
 import { updateProfileSettings } from "functions/updateProfileSettings";
 import { differenceWith, isEqual } from "lodash";
 import GameProfileSchema from "models/GameProfileSchema";
@@ -66,10 +67,13 @@ const memberUpdateHandler = async (
       profileId: currentGameProfileId,
     });
 
+    const gameConfig = await statsApiConfigLookup();
+    const currentSeasonName = gameConfig?.currentSeason;
+
     const currentRankRole = guildRecord?.gameRankRoles?.find(
       (role) =>
         role.abbreviation ===
-        gameProfileRecord?.seasonalRecords?.["prep-phase"]?.ranked?.rank
+        gameProfileRecord?.seasonalRecords?.[currentSeasonName]?.ranked?.rank
     );
 
     const addedRoles = differenceWith(

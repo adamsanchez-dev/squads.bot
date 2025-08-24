@@ -1,5 +1,6 @@
 import { SlashCommandBuilder } from "@discordjs/builders";
 import {
+  ChatInputCommandInteraction,
   CommandInteraction,
   Events,
   PermissionsBitField,
@@ -49,7 +50,7 @@ export default {
     )
     .setRequired(true)
   ),
-  async run(interaction: CommandInteraction) {
+  async run(interaction: ChatInputCommandInteraction) {
     const boostType = interaction.options.get("tipo")?.value;
 
     if (!boostType) {

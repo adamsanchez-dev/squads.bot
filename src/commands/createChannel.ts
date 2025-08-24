@@ -1,6 +1,7 @@
 import { SlashCommandBuilder } from "@discordjs/builders";
 import {
   ChannelType,
+  ChatInputCommandInteraction,
   CommandInteraction,
   Events,
   PermissionsBitField,
@@ -34,7 +35,7 @@ export default {
         .addChannelTypes(ChannelType.GuildCategory)
         .setDescription("Categoria del canal"),
     ),
-  async run(interaction: CommandInteraction) {
+  async run(interaction: ChatInputCommandInteraction) {
     try {
       const channelType = interaction.options.get("tipo")?.value;
       const channelName = interaction.options.get("nombre")?.value as string;

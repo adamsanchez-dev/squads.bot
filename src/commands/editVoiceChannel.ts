@@ -1,6 +1,7 @@
 import { SlashCommandBuilder } from "@discordjs/builders";
 import {
   ChannelType,
+  ChatInputCommandInteraction,
   CommandInteraction,
   Events,
   PermissionsBitField,
@@ -55,7 +56,7 @@ export default {
           { name: "Borrar canal", value: "delete" },
         ),
     ),
-  async run(interaction: CommandInteraction) {
+  async run(interaction: ChatInputCommandInteraction) {
     try {
       const channelOption = interaction.options.get("canal")?.channel;
       const channelType = interaction.options.get("acción")?.value;

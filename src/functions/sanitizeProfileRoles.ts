@@ -26,12 +26,12 @@ export async function sanitizeMemberRoles({
   })?.populate(["settings.platform", "settings.region"]);
 
   if (!profileRecord) {
-    console.log(`No se encontró el perfil para el usuario ${member.user.id}`);
+    console.log(`Profile not found for user ${member.user.id}`);
     return;
   }
 
   if (!guildRecord) {
-    console.log(`No se encontró el registro del servidor ${guild.id}`);
+    console.log(`Guild record not found for server ${guild.id}`);
     return;
   }
 
@@ -92,7 +92,7 @@ export async function sanitizeMemberRoles({
   }
 
   // Improved debug logs
-  console.log(`🔍 Actualizando roles para ${member.user.tag}:`, {
+  console.log(`🔍 Updating roles for ${member.user.tag}:`, {
     platform: profileRecord?.settings?.platform?.abbreviation,
     region: profileRecord?.settings?.region?.abbreviation,
     currentSeasonName: currentSeasonName,
@@ -109,13 +109,13 @@ export async function sanitizeMemberRoles({
   });
   
   if (!currentRank) {
-    console.warn(`⚠️ No se encontró rango para ${member.user.tag}. currentRank es: ${currentRank}`);
+    console.warn(`⚠️ Rank not found for ${member.user.tag}. currentRank is: ${currentRank}`);
   }
   
   if (currentRank && !currentRankRole) {
-    console.warn(`⚠️ No se encontró rol de rango configurado para "${currentRank}" (normalizado: "${normalizedCurrentRank}"). Roles disponibles:`, availableRankRoles.map(r => r.abbreviation).join(", "));
+    console.warn(`⚠️ Rank role not configured for "${currentRank}" (normalized: "${normalizedCurrentRank}"). Available roles:`, availableRankRoles.map(r => r.abbreviation).join(", "));
   } else if (currentRankRole) {
-    console.log(`✅ Rol de rango encontrado para ${member.user.tag}: ${currentRankRole.name} (${currentRankRole.abbreviation})`);
+    console.log(`✅ Rank role found for ${member.user.tag}: ${currentRankRole.name} (${currentRankRole.abbreviation})`);
   }
 
   const roleTypes = [
@@ -149,10 +149,10 @@ export async function sanitizeMemberRoles({
     }
 
     if (extraRoles.length > 0) {
-      console.log(`Removiendo ${extraRoles.length} roles extra de tipo ${roleType.type} para ${member.user.tag}`);
+      console.log(`Removing ${extraRoles.length} extra roles of type ${roleType.type} for ${member.user.tag}`);
       for (let role of extraRoles) {
         await member.roles.remove(role).catch((error) => {
-          console.error(`Error al remover rol ${role.name}:`, error);
+          console.error(`Error removing role ${role.name}:`, error);
         });
       }
     }
@@ -161,27 +161,27 @@ export async function sanitizeMemberRoles({
       if (!member.roles.cache.has(roleType.profileRole)) {
         let role = guild.roles.cache.get(roleType.profileRole);
         if (role) {
-          console.log(`✅ Añadiendo rol de ${roleType.type} (${role.name}) a ${member.user.tag}`);
+          console.log(`✅ Adding ${roleType.type} role (${role.name}) to ${member.user.tag}`);
           await member.roles.add(role).catch((error) => {
-            console.error(`❌ Error al añadir rol ${role.name} (${roleType.type}):`, error);
+            console.error(`❌ Error adding role ${role.name} (${roleType.type}):`, error);
           });
         } else {
-          console.warn(`⚠️ Rol con ID ${roleType.profileRole} no encontrado en el servidor para tipo ${roleType.type}`);
+          console.warn(`⚠️ Role with ID ${roleType.profileRole} not found in server for type ${roleType.type}`);
         }
       } else {
-        console.log(`ℹ️ Usuario ${member.user.tag} ya tiene el rol de ${roleType.type}`);
+        console.log(`ℹ️ User ${member.user.tag} already has the ${roleType.type} role`);
       }
     } else {
       if (roleType.type === "rank") {
         if (currentRank) {
-          console.warn(`⚠️ El usuario ${member.user.tag} tiene el rango "${currentRank}" (normalizado: "${normalizedCurrentRank}"), pero no hay un rol configurado para este rango en el servidor.`);
-          console.warn(`   Roles de rango disponibles: ${availableRankRoles.map(r => r.abbreviation).join(", ")}`);
-          console.warn(`   Por favor, configura un rol para el rango "${normalizedCurrentRank || currentRank}" en el servidor.`);
+          console.warn(`⚠️ User ${member.user.tag} has rank "${currentRank}" (normalized: "${normalizedCurrentRank}"), but there is no role configured for this rank in the server.`);
+          console.warn(`   Available rank roles: ${availableRankRoles.map(r => r.abbreviation).join(", ")}`);
+          console.warn(`   Please configure a role for rank "${normalizedCurrentRank || currentRank}" in the server.`);
         } else {
-          console.warn(`⚠️ No se pudo determinar el rango del usuario ${member.user.tag}. No se puede asignar rol de rango.`);
+          console.warn(`⚠️ Could not determine rank for user ${member.user.tag}. Cannot assign rank role.`);
         }
       } else {
-        console.log(`ℹ️ No hay rol de ${roleType.type} configurado para ${member.user.tag}`);
+        console.log(`ℹ️ No ${roleType.type} role configured for ${member.user.tag}`);
       }
     }
   }
@@ -204,7 +204,7 @@ export async function sanitizeMemberRoles({
       const memberRoles = member.roles.cache.map((role) => role.id);
       if (!memberRoles.includes(closestRole.roleId)) {
         await member.roles.add(closestRole.roleId).catch((error) => {
-          console.error(`Error al añadir rol de actividad de voz:`, error);
+          console.error(`Error adding voice activity role:`, error);
         });
       }
 
@@ -217,7 +217,7 @@ export async function sanitizeMemberRoles({
 
       for (const roleId of rolesToRemove) {
         await member.roles.remove(roleId).catch((error) => {
-          console.error(`Error al remover rol de actividad de voz:`, error);
+          console.error(`Error removing voice activity role:`, error);
         });
       }
     }

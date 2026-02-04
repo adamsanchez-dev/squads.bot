@@ -74,14 +74,14 @@ export const handleVerification = async ({
           });
           
           // Debug: Check what the API returns
-          console.log("Perfil encontrado:", {
+          console.log("Profile found:", {
             displayName: gameProfile?.displayName,
             profileId: gameProfile?.profileId,
             userId: gameProfile?.userId,
-            usernameIngresado: username
+            enteredUsername: username
           });
         } catch (error) {
-          console.error("Error al buscar perfil:", error);
+          console.error("Error searching for profile:", error);
           return interaction.reply({
             content:
               "Error al buscar tu perfil en la base de datos del juego. Por favor, verifica que el nombre de usuario sea correcto.",
@@ -128,7 +128,7 @@ export const handleVerification = async ({
         if (gameProfileRecord.displayName !== gameProfile.displayName) {
           gameProfileRecord.displayName = gameProfile.displayName;
           await gameProfileRecord.save();
-          console.log(`📝 DisplayName actualizado en gameProfileRecord: ${gameProfile.displayName}`);
+          console.log(`📝 DisplayName updated in gameProfileRecord: ${gameProfile.displayName}`);
         }
 
         if (gameProfileRecord) {
@@ -167,7 +167,7 @@ export const handleVerification = async ({
           guild: interaction.guild as Guild,
           member: interaction.member as GuildMember,
         }).catch((error) => {
-          console.error("Error al actualizar roles después de verificación:", error);
+          console.error("Error updating roles after verification:", error);
         });
 
         // Use the displayName from the API instead of the entered username for consistency
@@ -178,7 +178,7 @@ export const handleVerification = async ({
         const member = interaction.member as GuildMember;
         const currentNickname = member.nickname || member.user.username;
         
-        console.log(`🔍 Verificando nickname para ${member.user.tag}:`, {
+        console.log(`🔍 Checking nickname for ${member.user.tag}:`, {
           currentNickname: currentNickname,
           verifiedDisplayName: verifiedDisplayName,
           gameProfileDisplayName: gameProfile?.displayName,
@@ -188,15 +188,15 @@ export const handleVerification = async ({
         if (verifiedDisplayName && member && currentNickname !== verifiedDisplayName) {
           try {
             await member.setNickname(verifiedDisplayName);
-            console.log(`✅ Nickname actualizado para ${member.user.tag}: ${currentNickname} → ${verifiedDisplayName}`);
+            console.log(`✅ Nickname updated for ${member.user.tag}: ${currentNickname} → ${verifiedDisplayName}`);
           } catch (error) {
-            console.error(`❌ Error al actualizar el nickname para ${member.user.tag}:`, error);
+            console.error(`❌ Error updating nickname for ${member.user.tag}:`, error);
             // The error could be due to bot permissions or the user having a higher role
           }
         } else if (!verifiedDisplayName) {
-          console.warn(`⚠️ No se pudo actualizar el nickname: verifiedDisplayName es ${verifiedDisplayName}`);
+          console.warn(`⚠️ Could not update nickname: verifiedDisplayName is ${verifiedDisplayName}`);
         } else if (currentNickname === verifiedDisplayName) {
-          console.log(`ℹ️ El nickname ya está actualizado para ${member.user.tag}: ${verifiedDisplayName}`);
+          console.log(`ℹ️ Nickname already up to date for ${member.user.tag}: ${verifiedDisplayName}`);
         }
         
         interaction.reply({

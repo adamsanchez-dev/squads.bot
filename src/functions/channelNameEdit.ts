@@ -21,8 +21,8 @@ export const channelNameEdit = async ({
       channelId: interaction.channelId as string,
     });
 
-    if ("fields" in interaction) {
-      const newName = interaction.fields.fields.get("name")?.value;
+    if ("fields" in interaction && interaction.isModalSubmit()) {
+      const newName = interaction.fields.getTextInputValue("name");
 
       const nameHistory = voiceChannelRecord?.nameHistory;
       const lastNameHistory = nameHistory?.[nameHistory.length - 1];

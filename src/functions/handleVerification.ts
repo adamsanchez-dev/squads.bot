@@ -6,6 +6,7 @@ import {
   ModalSubmitInteraction,
 } from "discord.js";
 import { IGameProfile } from "interfaces/IGameProfile";
+import GameProfileSchema from "models/GameProfileSchema";
 import ProfileSchema from "models/ProfileSchema";
 import { Embed } from "ui/embeds/Embed";
 import { VerificationModal } from "ui/modals/VerificationModal";
@@ -24,9 +25,9 @@ export const handleVerification = async ({
   isModalSubmit?: boolean;
 }) => {
   if (isModalSubmit) {
-    if ("fields" in interaction) {
+    if ("fields" in interaction && interaction.isModalSubmit()) {
       if (interaction.customId === "submit-verification") {
-        let username = interaction.fields.fields.get("username")?.value;
+        let username = interaction.fields.getTextInputValue("username");
 
         // Clear username of spaces even if they are in the middle beginning or end
         if (username) {
@@ -65,15 +66,33 @@ export const handleVerification = async ({
             ? "uplay"
             : profileRecord?.settings?.platform?.abbreviation || "uplay";
 
-        const gameProfile: IGameProfile = await statsApiProfileLookup({
-          displayName: username,
-          platform: platformAbbreviation,
-        });
+        let gameProfile: IGameProfile;
+        try {
+          gameProfile = await statsApiProfileLookup({
+            displayName: username,
+            platform: platformAbbreviation,
+          });
+          
+          // Debug: Check what the API returns
+          console.log("Profile found:", {
+            displayName: gameProfile?.displayName,
+            profileId: gameProfile?.profileId,
+            userId: gameProfile?.userId,
+            enteredUsername: username
+          });
+        } catch (error) {
+          console.error("Error searching for profile:", error);
+          return interaction.reply({
+            content:
+              "Error al buscar tu perfil en la base de datos del juego. Por favor, verifica que el nombre de usuario sea correcto.",
+            ephemeral: true,
+          });
+        }
 
         if (!gameProfile || !gameProfile?.profileId) {
           return interaction.reply({
             content:
-              "No se ha encontrado tu perfil en la base de datos del juego.",
+              "No se ha encontrado tu perfil en la base de datos del juego. Verifica que el nombre de usuario y la plataforma sean correctos.",
             ephemeral: true,
           });
         }
@@ -105,10 +124,17 @@ export const handleVerification = async ({
           });
         }
 
-        if (gameProfile) {
+        // Ensure the displayName is up to date
+        if (gameProfileRecord.displayName !== gameProfile.displayName) {
+          gameProfileRecord.displayName = gameProfile.displayName;
+          await gameProfileRecord.save();
+          console.log(`📝 DisplayName updated in gameProfileRecord: ${gameProfile.displayName}`);
+        }
+
+        if (gameProfileRecord) {
           // Check if the `updatedAt` field is older than 6 minutes
           const isOlderThanSixMinutes =
-            dayjs().diff(dayjs(gameProfile.updatedAt), "minute") > 6;
+            dayjs().diff(dayjs(gameProfileRecord.updatedAt), "minute") > 6;
 
           if (isOlderThanSixMinutes) {
             // Fetch the latest game profile data
@@ -124,23 +150,66 @@ export const handleVerification = async ({
             await gameProfileRecord.save();
           }
         }
+        
+        // Refresh the record to ensure we have the latest data
+        const refreshedGameProfileRecord = await GameProfileSchema.findOne({
+          profileId: gameProfileRecord.profileId,
+        });
+        
+        // Use the refreshed record if available
+        const finalGameProfileRecord = refreshedGameProfileRecord || gameProfileRecord;
 
+        // Update roles after saving the game profile
+        // Wait a moment to ensure the database is updated
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
         await sanitizeMemberRoles({
           guild: interaction.guild as Guild,
           member: interaction.member as GuildMember,
+        }).catch((error) => {
+          console.error("Error updating roles after verification:", error);
         });
 
+        // Use the displayName from the API instead of the entered username for consistency
+        // Priority: gameProfile.displayName (from API) > finalGameProfileRecord.displayName > username
+        const verifiedDisplayName = gameProfile?.displayName || finalGameProfileRecord?.displayName || username;
+        
+        // Update the user's nickname with the game's displayName
+        const member = interaction.member as GuildMember;
+        const currentNickname = member.nickname || member.user.username;
+        
+        console.log(`🔍 Checking nickname for ${member.user.tag}:`, {
+          currentNickname: currentNickname,
+          verifiedDisplayName: verifiedDisplayName,
+          gameProfileDisplayName: gameProfile?.displayName,
+          gameProfileRecordDisplayName: gameProfileRecord?.displayName
+        });
+        
+        if (verifiedDisplayName && member && currentNickname !== verifiedDisplayName) {
+          try {
+            await member.setNickname(verifiedDisplayName);
+            console.log(`✅ Nickname updated for ${member.user.tag}: ${currentNickname} → ${verifiedDisplayName}`);
+          } catch (error) {
+            console.error(`❌ Error updating nickname for ${member.user.tag}:`, error);
+            // The error could be due to bot permissions or the user having a higher role
+          }
+        } else if (!verifiedDisplayName) {
+          console.warn(`⚠️ Could not update nickname: verifiedDisplayName is ${verifiedDisplayName}`);
+        } else if (currentNickname === verifiedDisplayName) {
+          console.log(`ℹ️ Nickname already up to date for ${member.user.tag}: ${verifiedDisplayName}`);
+        }
+        
         interaction.reply({
           embeds: [
             Embed({
               color: "#222222",
-              title: `${username} - Verificación`,
+              title: `${verifiedDisplayName} - Verificación`,
               description: `Tu perfil ha sido verificado con éxito.`,
               thumbnail: profilePicture,
               fields: [
                 {
                   name: "Perfil de juego",
-                  value: `[Ver perfil](https://stats.cc/siege/${gameProfile?.displayName}/${gameProfile?.profileId})`,
+                  value: `[Ver perfil](https://stats.cc/siege/${encodeURIComponent(verifiedDisplayName)}/${gameProfile?.profileId})`,
                 },
                 {
                   name: "Rango",

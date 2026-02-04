@@ -78,16 +78,18 @@ const voiceStateUpdateHandler = async (
   const currentSeasonName = gameConfig?.currentSeason;
 
   if (action === "connect") {
-    sanitizeMemberRoles({
-      member: newState.member as GuildMember,
-      guild: newState.guild,
-    });
     const {
       guildRecord,
       voiceChannelRecord,
       profileRecord,
       gameProfileRecord,
     } = await fetchDatabaseRecords(newState);
+    
+    // Update roles after getting the updated records
+    await sanitizeMemberRoles({
+      member: newState.member as GuildMember,
+      guild: newState.guild,
+    });
 
 
     if (isEntry) {
@@ -204,13 +206,16 @@ const voiceStateUpdateHandler = async (
   }
 
   if (action === "move") {
-    sanitizeMemberRoles({
-      member: newState.member as GuildMember,
-      guild: newState.guild,
-    });
     if (!isProtected && !memberCount) {
       await tempChannelArchive({ channel: oldState.channel });
     }
+    
+    // Update roles after getting the updated records
+    const { profileRecord: newProfileRecord } = await fetchDatabaseRecords(newState);
+    await sanitizeMemberRoles({
+      member: newState.member as GuildMember,
+      guild: newState.guild,
+    });
 
     if (isEntry) {
       const { profileRecord, gameProfileRecord } =
@@ -316,16 +321,17 @@ const voiceStateUpdateHandler = async (
   }
 
   if (action === "disconnect") {
-    sanitizeMemberRoles({
-      member: oldState.member as GuildMember,
-      guild: oldState.guild,
-    });
-
     if (!isProtected && !memberCount) {
       await tempChannelArchive({ channel: oldState.channel });
     }
     const { guildRecord, profileRecord, voiceChannelRecord } =
       await fetchDatabaseRecords(oldState);
+    
+    // Update roles after getting the updated records
+    await sanitizeMemberRoles({
+      member: oldState.member as GuildMember,
+      guild: oldState.guild,
+    });
 
     new VoiceChannelHistorySchema({
       guild: guildRecord?.id,

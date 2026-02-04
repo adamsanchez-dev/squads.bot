@@ -55,10 +55,10 @@ export async function sanitizeMemberRoles({
 
   const currentRank = gameProfileRecord?.seasonalRecords?.[currentSeasonName]?.ranked?.rank;
   
-  // Función para normalizar el formato del rango (bronze-v -> bronze-5, etc.)
+  // Function to normalize the rank format (bronze-v -> bronze-5, etc.)
   const normalizeRank = (rank: string | undefined): string | undefined => {
     if (!rank) return undefined;
-    // Convertir "v" a "5" y "iv" a "4", "iii" a "3", "ii" a "2", "i" a "1"
+    // Convert "v" to "5" and "iv" to "4", "iii" to "3", "ii" to "2", "i" to "1"
     return rank
       .toLowerCase()
       .replace(/-v$/g, '-5')
@@ -70,28 +70,28 @@ export async function sanitizeMemberRoles({
   
   const normalizedCurrentRank = normalizeRank(currentRank);
   
-  // Debug: Ver qué rangos están disponibles
+  // Debug: Check what ranks are available
   const availableRankRoles = guildRecord?.gameRankRoles?.map(r => ({ 
     abbreviation: r.abbreviation, 
     name: r.name, 
     roleId: r.roleId 
   })) || [];
   
-  // Buscar el rol primero con el rango original, luego con el normalizado
+  // Search for the role first with the original rank, then with the normalized one
   let currentRankRole = currentRank 
     ? guildRecord?.gameRankRoles?.find(
         (role) => role.abbreviation?.toLowerCase() === currentRank?.toLowerCase()
       )
     : null;
   
-  // Si no se encuentra con el formato original, intentar con el normalizado
+  // If not found with the original format, try with the normalized one
   if (!currentRankRole && normalizedCurrentRank) {
     currentRankRole = guildRecord?.gameRankRoles?.find(
       (role) => role.abbreviation?.toLowerCase() === normalizedCurrentRank?.toLowerCase()
     );
   }
 
-  // Debug logs mejorados
+  // Improved debug logs
   console.log(`🔍 Actualizando roles para ${member.user.tag}:`, {
     platform: profileRecord?.settings?.platform?.abbreviation,
     region: profileRecord?.settings?.region?.abbreviation,
@@ -194,7 +194,7 @@ export async function sanitizeMemberRoles({
       (a, b) => b.levelHours - a.levelHours
     ) ?? [];
 
-  // Solo actualizar roles de actividad de voz si hay roles configurados
+  // Only update voice activity roles if there are configured roles
   if (sortedRoles && sortedRoles.length > 0) {
     let closestRole: IRole | undefined = sortedRoles.find(
       (role) => profileVoiceActivityHours >= role.levelHours
@@ -223,6 +223,6 @@ export async function sanitizeMemberRoles({
     }
   }
   
-  // Los roles de plataforma, región y rango ya se actualizaron arriba
-  // No hacer return temprano para asegurar que todos los roles se actualicen
+  // Platform, region, and rank roles have already been updated above
+  // Don't return early to ensure all roles are updated
 }

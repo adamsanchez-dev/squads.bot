@@ -73,7 +73,7 @@ export const handleVerification = async ({
             platform: platformAbbreviation,
           });
           
-          // Debug: Ver qué devuelve la API
+          // Debug: Check what the API returns
           console.log("Perfil encontrado:", {
             displayName: gameProfile?.displayName,
             profileId: gameProfile?.profileId,
@@ -124,7 +124,7 @@ export const handleVerification = async ({
           });
         }
 
-        // Asegurar que el displayName esté actualizado
+        // Ensure the displayName is up to date
         if (gameProfileRecord.displayName !== gameProfile.displayName) {
           gameProfileRecord.displayName = gameProfile.displayName;
           await gameProfileRecord.save();
@@ -151,16 +151,16 @@ export const handleVerification = async ({
           }
         }
         
-        // Refrescar el registro para asegurar que tenemos los datos más recientes
+        // Refresh the record to ensure we have the latest data
         const refreshedGameProfileRecord = await GameProfileSchema.findOne({
           profileId: gameProfileRecord.profileId,
         });
         
-        // Usar el registro refrescado si está disponible
+        // Use the refreshed record if available
         const finalGameProfileRecord = refreshedGameProfileRecord || gameProfileRecord;
 
-        // Actualizar roles después de guardar el perfil de juego
-        // Esperar un momento para asegurar que la base de datos esté actualizada
+        // Update roles after saving the game profile
+        // Wait a moment to ensure the database is updated
         await new Promise(resolve => setTimeout(resolve, 500));
         
         await sanitizeMemberRoles({
@@ -170,11 +170,11 @@ export const handleVerification = async ({
           console.error("Error al actualizar roles después de verificación:", error);
         });
 
-        // Usar el displayName de la API en lugar del username ingresado para consistencia
-        // Priorizar: gameProfile.displayName (de la API) > finalGameProfileRecord.displayName > username
+        // Use the displayName from the API instead of the entered username for consistency
+        // Priority: gameProfile.displayName (from API) > finalGameProfileRecord.displayName > username
         const verifiedDisplayName = gameProfile?.displayName || finalGameProfileRecord?.displayName || username;
         
-        // Actualizar el nickname del usuario con el displayName del juego
+        // Update the user's nickname with the game's displayName
         const member = interaction.member as GuildMember;
         const currentNickname = member.nickname || member.user.username;
         
@@ -191,7 +191,7 @@ export const handleVerification = async ({
             console.log(`✅ Nickname actualizado para ${member.user.tag}: ${currentNickname} → ${verifiedDisplayName}`);
           } catch (error) {
             console.error(`❌ Error al actualizar el nickname para ${member.user.tag}:`, error);
-            // El error podría ser por permisos del bot o porque el usuario tiene un rol más alto
+            // The error could be due to bot permissions or the user having a higher role
           }
         } else if (!verifiedDisplayName) {
           console.warn(`⚠️ No se pudo actualizar el nickname: verifiedDisplayName es ${verifiedDisplayName}`);

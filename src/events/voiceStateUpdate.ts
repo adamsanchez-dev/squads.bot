@@ -85,7 +85,7 @@ const voiceStateUpdateHandler = async (
       gameProfileRecord,
     } = await fetchDatabaseRecords(newState);
     
-    // Actualizar roles después de obtener los registros actualizados
+    // Update roles after getting the updated records
     await sanitizeMemberRoles({
       member: newState.member as GuildMember,
       guild: newState.guild,
@@ -210,7 +210,7 @@ const voiceStateUpdateHandler = async (
       await tempChannelArchive({ channel: oldState.channel });
     }
     
-    // Actualizar roles después de obtener los registros actualizados
+    // Update roles after getting the updated records
     const { profileRecord: newProfileRecord } = await fetchDatabaseRecords(newState);
     await sanitizeMemberRoles({
       member: newState.member as GuildMember,
@@ -327,7 +327,7 @@ const voiceStateUpdateHandler = async (
     const { guildRecord, profileRecord, voiceChannelRecord } =
       await fetchDatabaseRecords(oldState);
     
-    // Actualizar roles después de obtener los registros actualizados
+    // Update roles after getting the updated records
     await sanitizeMemberRoles({
       member: oldState.member as GuildMember,
       guild: oldState.guild,

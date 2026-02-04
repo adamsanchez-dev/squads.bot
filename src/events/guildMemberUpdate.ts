@@ -72,7 +72,7 @@ const memberUpdateHandler = async (
 
     const currentRank = gameProfileRecord?.seasonalRecords?.[currentSeasonName]?.ranked?.rank;
     
-    // Función para normalizar el formato del rango (bronze-v -> bronze-5, etc.)
+    // Function to normalize the rank format (bronze-v -> bronze-5, etc.)
     const normalizeRank = (rank: string | undefined): string | undefined => {
       if (!rank) return undefined;
       return rank
@@ -86,14 +86,14 @@ const memberUpdateHandler = async (
     
     const normalizedCurrentRank = normalizeRank(currentRank);
     
-    // Buscar el rol primero con el rango original, luego con el normalizado
+    // Search for the role first with the original rank, then with the normalized one
     let currentRankRole = currentRank 
       ? guildRecord?.gameRankRoles?.find(
           (role) => role.abbreviation?.toLowerCase() === currentRank?.toLowerCase()
         )
       : null;
     
-    // Si no se encuentra con el formato original, intentar con el normalizado
+    // If not found with the original format, try with the normalized one
     if (!currentRankRole && normalizedCurrentRank) {
       currentRankRole = guildRecord?.gameRankRoles?.find(
         (role) => role.abbreviation?.toLowerCase() === normalizedCurrentRank?.toLowerCase()

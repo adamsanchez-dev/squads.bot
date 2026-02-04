@@ -91,8 +91,8 @@ export const ButtonHandler = async ({
   interaction: ButtonInteraction | ModalSubmitInteraction;
   isModalSubmit: boolean;
 }) => {
-  // Verificación de canal de voz solo para interacciones que requieren estar en un canal de voz
-  // Las verificaciones pueden hacerse desde cualquier canal
+  // Voice channel verification only for interactions that require being in a voice channel
+  // Verifications can be done from any channel
   const requiresVoiceChannel = [
     "open-alert",
     "archive-alert",

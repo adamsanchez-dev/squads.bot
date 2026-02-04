@@ -20,9 +20,9 @@ export const handleAlert = async ({
   isModalSubmit?: boolean;
 }) => {
   if (isModalSubmit) {
-    if ('fields' in interaction) {
+    if ('fields' in interaction && interaction.isModalSubmit()) {
       if (interaction.customId === "open-alert") {
-        const reason = interaction.fields.fields.get('reason')?.value
+        const reason = interaction.fields.getTextInputValue('reason')
 
         const guildRecord = await GuildSchema.findOne({
           guildId: interaction?.guildId as string,
@@ -59,7 +59,7 @@ export const handleAlert = async ({
       }
 
       if (interaction.customId === "archive-alert") {
-        const resolution = interaction.fields.fields.get('resolution')?.value
+        const resolution = interaction.fields.getTextInputValue('resolution')
         const alertId = interaction.message?.embeds?.[0]?.fields?.find(field => field.name.replace(/[^a-zA-Z ]/g, '') === "Id alerta")?.value.replace(/[^0-9]/g, '');
         const alertRecord = await AlertHistoricSchema.findOneAndUpdate(
           {

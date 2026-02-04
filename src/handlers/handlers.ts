@@ -3,6 +3,7 @@ import {
   Client,
   ClientEvents,
   CommandInteraction,
+  ModalSubmitInteraction,
   VoiceChannel,
 } from "discord.js";
 import * as fs from "fs";
@@ -87,28 +88,41 @@ export const ButtonHandler = async ({
   interaction,
   isModalSubmit,
 }: {
-  interaction: ButtonInteraction;
+  interaction: ButtonInteraction | ModalSubmitInteraction;
   isModalSubmit: boolean;
 }) => {
-  const channel = (await interaction.channel?.fetch()) as VoiceChannel;
-  const isMemberInChannel = channel.members.get(
-    interaction?.member?.user?.id as string
-  );
+  // Verificación de canal de voz solo para interacciones que requieren estar en un canal de voz
+  // Las verificaciones pueden hacerse desde cualquier canal
+  const requiresVoiceChannel = [
+    "open-alert",
+    "archive-alert",
+    "assign-alert",
+    "change-channel-name",
+    "increase-limit",
+    "decrease-limit",
+  ].includes(interaction.customId);
 
-  if (!isMemberInChannel) {
-    return interaction.reply({
-      embeds: [
-        ErrorEmbed({
-          fields: [
-            {
-              name: "Error",
-              value: "No eres miembro de esta sala",
-            },
-          ],
-        }),
-      ],
-      ephemeral: true,
-    });
+  if (requiresVoiceChannel) {
+    const channel = (await interaction.channel?.fetch()) as VoiceChannel;
+    const isMemberInChannel = channel.members.get(
+      interaction?.member?.user?.id as string
+    );
+
+    if (!isMemberInChannel) {
+      return interaction.reply({
+        embeds: [
+          ErrorEmbed({
+            fields: [
+              {
+                name: "Error",
+                value: "No eres miembro de esta sala",
+              },
+            ],
+          }),
+        ],
+        ephemeral: true,
+      });
+    }
   }
 
   switch (interaction.customId) {
@@ -120,7 +134,11 @@ export const ButtonHandler = async ({
       return channelNameEdit({ interaction, isModalSubmit });
     case "increase-limit":
     case "decrease-limit":
-      return channelLimitEdit({ interaction });
+      // Estos casos solo pueden ser ButtonInteraction, no ModalSubmitInteraction
+      if (interaction.isButton()) {
+        return channelLimitEdit({ interaction });
+      }
+      return null;
     case "open-verification":
     case "submit-verification":
       return handleVerification({ interaction, isModalSubmit });

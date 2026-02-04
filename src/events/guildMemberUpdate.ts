@@ -70,11 +70,35 @@ const memberUpdateHandler = async (
     const gameConfig = await statsApiConfigLookup();
     const currentSeasonName = gameConfig?.currentSeason;
 
-    const currentRankRole = guildRecord?.gameRankRoles?.find(
-      (role) =>
-        role.abbreviation ===
-        gameProfileRecord?.seasonalRecords?.[currentSeasonName]?.ranked?.rank
-    );
+    const currentRank = gameProfileRecord?.seasonalRecords?.[currentSeasonName]?.ranked?.rank;
+    
+    // Función para normalizar el formato del rango (bronze-v -> bronze-5, etc.)
+    const normalizeRank = (rank: string | undefined): string | undefined => {
+      if (!rank) return undefined;
+      return rank
+        .toLowerCase()
+        .replace(/-v$/g, '-5')
+        .replace(/-iv$/g, '-4')
+        .replace(/-iii$/g, '-3')
+        .replace(/-ii$/g, '-2')
+        .replace(/-i$/g, '-1');
+    };
+    
+    const normalizedCurrentRank = normalizeRank(currentRank);
+    
+    // Buscar el rol primero con el rango original, luego con el normalizado
+    let currentRankRole = currentRank 
+      ? guildRecord?.gameRankRoles?.find(
+          (role) => role.abbreviation?.toLowerCase() === currentRank?.toLowerCase()
+        )
+      : null;
+    
+    // Si no se encuentra con el formato original, intentar con el normalizado
+    if (!currentRankRole && normalizedCurrentRank) {
+      currentRankRole = guildRecord?.gameRankRoles?.find(
+        (role) => role.abbreviation?.toLowerCase() === normalizedCurrentRank?.toLowerCase()
+      );
+    }
 
     const addedRoles = differenceWith(
       changes.roles.after,
